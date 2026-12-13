@@ -191,8 +191,8 @@
     .auth-gate {
       position: fixed; inset: 0; overflow-y: auto;
       background: radial-gradient(circle at top, var(--navy-700) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
-      display: flex; align-items: center; justify-content: center;
-      padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: max(66px, calc(var(--safe-top) + 18px)) 16px max(24px, calc(var(--safe-bottom) + 16px));
       z-index: 40;
     }
     .auth-card {
@@ -236,7 +236,7 @@
     .list-header {
       background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
       border-bottom: 2px solid var(--gold-500);
-      padding: calc(10px + var(--safe-top)) 12px 10px;
+      padding: max(12px, calc(var(--safe-top) + 10px)) 12px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
     }
     .list-brand { display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer; }
@@ -290,7 +290,7 @@
     .chat-header {
       background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
       border-bottom: 2px solid var(--gold-500);
-      padding: calc(8px + var(--safe-top)) 10px 8px;
+      padding: max(10px, calc(var(--safe-top) + 8px)) 10px 8px;
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
     }
     .chat-header-info { flex: 1; min-width: 0; cursor: pointer; }
@@ -447,28 +447,39 @@
        6. MODALS (IPHONE-FRIENDLY: BOTTOM-ALIGNED, TOP X + BOTTOM CLOSE)
        ========================================================================= */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82); z-index: 70;
+      position: fixed;
+      top: var(--vvt, 0px); left: 0; right: 0;
+      height: var(--vvh, 100dvh);
+      background: rgba(3, 7, 18, 0.84); z-index: 70;
       display: flex; align-items: flex-end; justify-content: center;
-      padding: calc(18px + var(--safe-top)) 10px calc(10px + var(--safe-bottom));
+      padding: max(68px, calc(var(--safe-top) + 18px)) 10px max(12px, calc(var(--safe-bottom) + 8px));
+      overflow: hidden;
     }
     @media (min-width: 720px) { .modal-bg { align-items: center; } }
     .modal-box {
-      width: 100%; max-width: 620px; max-height: 86dvh;
+      width: 100%; max-width: 620px;
+      max-height: 100%;
       background: var(--navy-800); border: 2px solid var(--gold-500);
       border-radius: 18px; box-shadow: var(--shadow-modal);
       display: flex; flex-direction: column; overflow: hidden;
+      flex-shrink: 1; min-height: 0;
     }
     .modal-head {
       background: linear-gradient(135deg, var(--navy-950), var(--navy-700));
-      padding: 13px 15px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       border-bottom: 1.5px solid var(--gold-500); flex-shrink: 0;
     }
-    .modal-head h3 { font-size: 0.98rem; font-weight: 900; color: var(--gold-400); }
+    .modal-head h3 {
+      font-size: 0.96rem; font-weight: 900; color: var(--gold-400);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .modal-x {
-      width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, 0.08);
-      color: var(--white); font-size: 1.15rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, 0.1);
+      color: var(--white); font-size: 1.15rem; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .modal-body {
+      flex: 1; min-height: 0;
       padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch;
       display: flex; flex-direction: column; gap: 11px;
     }
@@ -500,7 +511,7 @@
       position: fixed; inset: 0; z-index: 90;
       background: linear-gradient(160deg, var(--navy-950), var(--navy-800));
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(20px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+      padding: max(68px, calc(var(--safe-top) + 18px)) 16px max(24px, calc(var(--safe-bottom) + 16px));
     }
     .call-video-stage {
       position: relative; flex: 1; margin: 12px 0; border-radius: 18px; overflow: hidden;
@@ -523,7 +534,7 @@
     .call-btn.hangup { background: var(--danger); border-color: #FECACA; width: 66px; height: 66px; }
 
     .toast-stack {
-      position: fixed; top: calc(10px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      position: fixed; top: max(64px, calc(var(--safe-top) + 12px)); left: 50%; transform: translateX(-50%);
       z-index: 99; width: calc(100% - 24px); max-width: 480px;
       display: flex; flex-direction: column; gap: 7px; pointer-events: none;
     }
@@ -4019,6 +4030,18 @@
       document.getElementById('quickPhraseBar').innerHTML = QUICK_PHRASES.map(p =>
         `<button type="button" class="phrase-chip" onclick="document.getElementById('chatInput').value+='${esc(p)}'; document.getElementById('chatInput').focus();">${esc(p)}</button>`
       ).join('');
+
+      function syncVisualViewport() {
+        if (!window.visualViewport) return;
+        const vv = window.visualViewport;
+        document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+        document.documentElement.style.setProperty('--vvt', Math.max(0, Math.round(vv.offsetTop)) + 'px');
+      }
+      if (window.visualViewport) {
+        syncVisualViewport();
+        window.visualViewport.addEventListener('resize', syncVisualViewport);
+        window.visualViewport.addEventListener('scroll', syncVisualViewport);
+      }
 
       await registerServiceWorker();
 
