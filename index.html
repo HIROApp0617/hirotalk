@@ -1,0 +1,3743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HIROtalk</title>
+
+  <!-- PWA / iOS & Android ホーム画面追加対応（icon.png直接参照・JS上書きなし） -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HIROtalk" />
+  <meta name="application-name" content="HIROtalk" />
+  <meta name="theme-color" content="#0A1628" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link id="dynamicManifest" rel="manifest" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS (HIRO SERIES: DEEP NAVY / METALLIC GOLD / WHITE)
+       ========================================================================= */
+    :root {
+      --navy-950: #060E1C;
+      --navy-900: #0A1628;
+      --navy-850: #0E1D34;
+      --navy-800: #132542;
+      --navy-700: #1B3258;
+      --navy-600: #254373;
+      --gold-600: #B48E24;
+      --gold-500: #D4AF37;
+      --gold-400: #F3D57A;
+      --gold-100: rgba(212, 175, 55, 0.16);
+      --white: #FFFFFF;
+      --text-main: #F4F7FC;
+      --text-muted: #9BB0CF;
+      --border-gold: rgba(212, 175, 55, 0.38);
+      --border-soft: rgba(255, 255, 255, 0.12);
+
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --orange: #F97316;
+      --orange-bg: rgba(249, 115, 22, 0.18);
+      --ok: #10B981;
+      --ok-bg: rgba(16, 185, 129, 0.18);
+      --blue: #3B82F6;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-modal: 0 20px 55px rgba(0, 0, 0, 0.78);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--navy-900);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 15px;
+      line-height: 1.48;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. BRAND ICON & COMMON CONTROLS
+       ========================================================================= */
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--navy-950);
+      border: 2px solid var(--gold-500);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.32);
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-badge .fallback-logo {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 100%; height: 100%; border: 1px solid var(--gold-400); border-radius: 9px;
+      font-size: 8px; font-weight: 900; color: var(--gold-400); line-height: 1.1;
+    }
+    .brand-badge.lg { width: 88px; height: 88px; border-radius: 20px; margin: 0 auto 12px; }
+    .brand-badge.lg .fallback-logo { font-size: 12px; border-radius: 16px; }
+
+    .btn {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500) 60%, var(--gold-600));
+      color: var(--navy-950);
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
+    }
+    .btn-navy { background: var(--navy-700); color: var(--white); border: 1.5px solid var(--border-gold); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text-main); border: 1px solid var(--border-soft); }
+    .btn-danger { background: var(--danger-bg); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.55); }
+    .btn-ok { background: var(--ok-bg); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.55); }
+    .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-xs { min-height: 30px; padding: 3px 8px; font-size: 0.72rem; border-radius: 7px; }
+    .btn-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-soft);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+    .btn-icon.gold { background: var(--gold-100); border-color: var(--gold-500); color: var(--gold-400); }
+    .btn-icon.danger { background: var(--danger-bg); border-color: var(--danger); color: #FCA5A5; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--navy-950);
+      border: 1.5px solid rgba(212, 175, 55, 0.35);
+      color: var(--white);
+      font-size: 0.92rem;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--gold-400);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+    .textarea { resize: vertical; min-height: 76px; }
+    .field-label {
+      display: block; font-size: 0.78rem; font-weight: 800; color: var(--gold-400); margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; line-height: 1.35;
+    }
+    .badge-gold { background: var(--gold-100); color: var(--gold-400); border: 1px solid var(--gold-500); }
+    .badge-navy { background: var(--navy-700); color: var(--text-main); border: 1px solid var(--border-soft); }
+    .badge-danger { background: var(--danger); color: var(--white); }
+    .badge-orange { background: var(--orange); color: var(--white); }
+    .badge-warn { background: var(--gold-400); color: var(--navy-950); }
+    .badge-ok { background: var(--ok-bg); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .badge-family { background: rgba(236, 72, 153, 0.22); color: #F9A8D4; border: 1px solid rgba(236, 72, 153, 0.5); }
+
+    .pill-cnt {
+      background: var(--danger); color: var(--white); font-size: 0.7rem; font-weight: 900;
+      padding: 1px 6px; border-radius: 999px; min-width: 19px; text-align: center;
+    }
+    .tab-bar {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+      background: var(--navy-950); padding: 4px; border-radius: 10px; border: 1px solid var(--border-soft);
+    }
+    .tab-bar.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .tab-btn { min-height: 38px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; color: var(--text-muted); padding: 4px 6px; }
+    .tab-btn.active { background: var(--gold-500); color: var(--navy-950); }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 800; background: var(--ok-bg); color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .sync-pill.offline { background: rgba(243, 213, 122, 0.16); color: var(--gold-400); border-color: var(--gold-500); }
+
+    /* =========================================================================
+       3. AUTHENTICATION GATE (OPTION A: STRICT OWNER APPROVAL)
+       ========================================================================= */
+    .auth-gate {
+      position: fixed; inset: 0; overflow-y: auto;
+      background: radial-gradient(circle at top, var(--navy-700) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+      z-index: 40;
+    }
+    .auth-card {
+      width: 100%; max-width: 440px;
+      background: var(--navy-800); border: 2px solid var(--gold-500);
+      border-radius: 20px; box-shadow: var(--shadow-modal); overflow: hidden;
+    }
+    .auth-head {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-700));
+      padding: 22px 16px 16px; text-align: center; border-bottom: 2px solid var(--gold-500);
+    }
+    .auth-title { font-size: 1.45rem; font-weight: 900; letter-spacing: 0.08em; color: var(--gold-400); }
+    .auth-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; font-weight: 700; }
+    .auth-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* =========================================================================
+       4. MAIN APP SHELL (2-PANE ON PC / LINE-STYLE SCREEN SWITCH ON MOBILE)
+       ========================================================================= */
+    .app-shell {
+      display: flex; width: 100%; height: 100dvh; overflow: hidden; background: var(--navy-900);
+    }
+    .pane-list {
+      width: 360px; max-width: 100%; height: 100%;
+      background: var(--navy-900); border-right: 1.5px solid var(--border-gold);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .pane-chat {
+      flex: 1; min-width: 0; height: 100%;
+      background: var(--navy-950); display: flex; flex-direction: column; position: relative;
+    }
+
+    @media (max-width: 839px) {
+      .pane-list { width: 100%; border-right: none; }
+      .app-shell.chat-open .pane-list { display: none; }
+      .app-shell:not(.chat-open) .pane-chat { display: none; }
+    }
+    @media (min-width: 840px) {
+      #btnBackToList { display: none !important; }
+    }
+
+    .list-header {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      border-bottom: 2px solid var(--gold-500);
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+    .list-brand { display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer; }
+    .list-brand-title { font-size: 1.15rem; font-weight: 900; color: var(--gold-400); letter-spacing: 0.05em; line-height: 1.15; }
+    .list-brand-sub { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
+
+    .list-toolbar {
+      padding: 10px 10px 8px; background: var(--navy-850);
+      border-bottom: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+    }
+    .quick-actions-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .filter-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: var(--navy-900); border: 1px solid var(--border-soft); color: var(--text-muted);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .filter-pill.active { background: var(--gold-500); color: var(--navy-950); border-color: var(--gold-400); }
+
+    .room-list {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 6px 8px calc(16px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 6px;
+    }
+    .room-item {
+      display: flex; align-items: center; gap: 10px; padding: 11px 10px;
+      border-radius: 13px; background: var(--navy-800); border: 1.5px solid var(--border-soft);
+      cursor: pointer; transition: border-color 0.12s, background 0.12s;
+    }
+    .room-item.active { border-color: var(--gold-500); background: var(--navy-700); }
+    .room-item.has-unread { border-color: rgba(212, 175, 55, 0.55); }
+    .room-avatar {
+      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; font-weight: 900; color: var(--white);
+      border: 2px solid var(--gold-500); background: var(--navy-950); position: relative;
+    }
+    .room-avatar .site-dot {
+      position: absolute; bottom: -3px; right: -3px; width: 14px; height: 14px;
+      border-radius: 50%; border: 2px solid var(--navy-900);
+    }
+    .room-body { flex: 1; min-width: 0; }
+    .room-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .room-name { font-weight: 900; font-size: 0.94rem; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-time { font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
+    .room-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 3px; }
+    .room-last { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* =========================================================================
+       5. CHAT VIEW (HEADER, BANNERS, LAZY MEDIA, BUBBLES, COMPOSER)
+       ========================================================================= */
+    .chat-header {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      border-bottom: 2px solid var(--gold-500);
+      padding: calc(8px + var(--safe-top)) 10px 8px;
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .chat-header-info { flex: 1; min-width: 0; cursor: pointer; }
+    .chat-header-title { font-size: 0.98rem; font-weight: 900; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-header-sub { font-size: 0.72rem; color: var(--gold-400); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .top-banner {
+      padding: 7px 12px; font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .top-banner.sched { background: rgba(59, 130, 246, 0.16); color: #BFDBFE; }
+    .top-banner.pin { background: var(--gold-100); color: var(--gold-400); cursor: pointer; }
+
+    .chat-messages {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 10px 16px; display: flex; flex-direction: column; gap: 10px;
+      background: radial-gradient(circle at top center, rgba(27, 50, 88, 0.35), var(--navy-950) 70%);
+    }
+
+    .load-more-wrap { align-self: center; margin-bottom: 6px; }
+    .date-divider {
+      align-self: center; background: rgba(19, 37, 66, 0.9); border: 1px solid var(--border-soft);
+      color: var(--text-muted); font-size: 0.72rem; font-weight: 800;
+      padding: 3px 12px; border-radius: 999px; margin: 4px 0;
+    }
+    .sys-msg {
+      align-self: center; background: rgba(255, 255, 255, 0.06); color: var(--text-muted);
+      font-size: 0.74rem; font-weight: 700; padding: 4px 12px; border-radius: 10px; text-align: center; max-width: 90%;
+    }
+
+    .msg-row { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+    .msg-row.mine { flex-direction: row-reverse; }
+    .msg-col { display: flex; flex-direction: column; max-width: 82%; min-width: 0; }
+    .msg-row.mine .msg-col { align-items: flex-end; }
+
+    .msg-sender { font-size: 0.72rem; font-weight: 800; color: var(--gold-400); margin: 0 0 3px 4px; }
+    .msg-bubble {
+      position: relative; padding: 9px 12px; border-radius: 15px;
+      background: var(--navy-800); border: 1px solid var(--border-soft);
+      color: var(--white); word-break: break-word; white-space: pre-wrap; font-size: 0.92rem;
+    }
+    .msg-row.mine .msg-bubble {
+      background: linear-gradient(135deg, #E8C766, var(--gold-500));
+      color: var(--navy-950); border-color: var(--gold-400); font-weight: 600;
+    }
+    .msg-bubble.urgent {
+      background: linear-gradient(135deg, #7F1D1D, #450A0A) !important;
+      color: #FFFFFF !important; border: 2px solid #EF4444 !important;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+    }
+    .msg-bubble.bot-card {
+      background: linear-gradient(135deg, var(--navy-800), var(--navy-900)) !important;
+      color: var(--white) !important; border: 2px solid var(--gold-500) !important;
+      max-width: 340px;
+    }
+    .msg-bubble.bot-red { border-color: var(--danger) !important; }
+    .msg-bubble.bot-orange { border-color: var(--orange) !important; }
+    .msg-bubble.stamp-bubble { background: transparent !important; border: none !important; padding: 2px !important; }
+    .stamp-card {
+      background: linear-gradient(145deg, var(--navy-700), var(--navy-900));
+      border: 2px solid var(--gold-500); border-radius: 16px;
+      padding: 12px 16px; text-align: center; min-width: 124px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .stamp-emoji { font-size: 2.4rem; line-height: 1.1; }
+    .stamp-label { font-size: 0.88rem; font-weight: 900; color: var(--gold-400); margin-top: 4px; }
+
+    .msg-reply-box {
+      font-size: 0.74rem; padding: 5px 8px; border-radius: 8px; margin-bottom: 6px;
+      background: rgba(0, 0, 0, 0.25); border-left: 3px solid var(--gold-400); opacity: 0.92;
+    }
+    .msg-row.mine .msg-reply-box { background: rgba(10, 22, 40, 0.14); border-left-color: var(--navy-950); }
+
+    .msg-img-wrap {
+      min-width: 160px; min-height: 110px; max-width: 240px;
+      border-radius: 10px; overflow: hidden; background: rgba(0, 0, 0, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.2); cursor: pointer;
+    }
+    .msg-img { max-width: 240px; max-height: 260px; width: 100%; height: auto; display: block; }
+    .media-loading-lbl { font-size: 0.74rem; color: var(--gold-400); font-weight: 800; padding: 24px 12px; }
+
+    .file-card {
+      display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+      border-radius: 10px; background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.18);
+      min-width: 205px;
+    }
+    .msg-row.mine .file-card { background: rgba(10, 22, 40, 0.14); border-color: rgba(10, 22, 40, 0.25); }
+
+    .msg-side-meta {
+      display: flex; flex-direction: column; gap: 2px; font-size: 0.68rem; color: var(--text-muted); flex-shrink: 0;
+    }
+    .msg-row.mine .msg-side-meta { align-items: flex-end; }
+    .read-link { color: var(--gold-400); font-weight: 800; cursor: pointer; text-decoration: underline; }
+
+    .msg-actions-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .msg-act-btn {
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07); color: var(--text-muted); border: 1px solid var(--border-soft);
+    }
+    .msg-act-btn:active { background: var(--gold-100); color: var(--gold-400); }
+    .react-pill {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--navy-700); border: 1px solid var(--border-gold); color: var(--gold-400);
+    }
+
+    .ack-box {
+      margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(255, 255, 255, 0.25);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .msg-row.mine .ack-box { border-top-color: rgba(10, 22, 40, 0.25); }
+
+    .composer-wrap {
+      background: var(--navy-900); border-top: 1.5px solid var(--border-gold);
+      padding: 6px 8px calc(8px + var(--safe-bottom)); flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .quick-phrases { display: flex; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+    .phrase-chip {
+      padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      background: var(--navy-800); border: 1px solid var(--border-soft); color: var(--text-muted);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .composer-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 4px 9px; border-radius: 8px; font-size: 0.72rem; font-weight: 800;
+      background: var(--navy-800); border: 1px solid var(--border-soft); color: var(--text-muted);
+    }
+    .mode-pill.on-urgent { background: var(--danger); color: var(--white); border-color: #FCA5A5; }
+    .mode-pill.on-must { background: var(--gold-500); color: var(--navy-950); border-color: var(--white); }
+
+    .composer-row { display: flex; align-items: flex-end; gap: 6px; }
+    .chat-textarea {
+      flex: 1; min-height: 40px; max-height: 110px; padding: 9px 11px;
+      border-radius: 12px; background: var(--navy-950); border: 1.5px solid rgba(212, 175, 55, 0.4);
+      color: var(--white); font-size: 0.92rem; resize: none; line-height: 1.35;
+    }
+    .chat-textarea:focus { outline: none; border-color: var(--gold-400); }
+
+    .stamp-drawer {
+      background: var(--navy-950); border-top: 1px solid var(--border-gold);
+      padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .stamp-pick-btn {
+      background: var(--navy-800); border: 1.5px solid var(--border-gold); border-radius: 12px;
+      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .stamp-pick-btn span:first-child { font-size: 1.65rem; }
+    .stamp-pick-btn span:last-child { font-size: 0.76rem; font-weight: 900; color: var(--gold-400); }
+
+    /* =========================================================================
+       6. MODALS (IPHONE-FRIENDLY: BOTTOM-ALIGNED, TOP X + BOTTOM CLOSE)
+       ========================================================================= */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.82); z-index: 70;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: calc(18px + var(--safe-top)) 10px calc(10px + var(--safe-bottom));
+    }
+    @media (min-width: 720px) { .modal-bg { align-items: center; } }
+    .modal-box {
+      width: 100%; max-width: 620px; max-height: 86dvh;
+      background: var(--navy-800); border: 2px solid var(--gold-500);
+      border-radius: 18px; box-shadow: var(--shadow-modal);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-700));
+      padding: 13px 15px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1.5px solid var(--gold-500); flex-shrink: 0;
+    }
+    .modal-head h3 { font-size: 0.98rem; font-weight: 900; color: var(--gold-400); }
+    .modal-x {
+      width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, 0.08);
+      color: var(--white); font-size: 1.15rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .modal-body {
+      padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .modal-foot {
+      padding: 10px 14px; background: var(--navy-950); border-top: 1px solid var(--border-soft);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+
+    .member-card {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 12px; background: var(--navy-900); border: 1.5px solid var(--border-soft);
+      cursor: pointer;
+    }
+    .member-card.selected { border-color: var(--gold-500); background: var(--gold-100); }
+    .member-card input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--gold-500); flex-shrink: 0; }
+    .member-avatar {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--navy-700);
+      border: 1.5px solid var(--gold-500); color: var(--gold-400); font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .canvas-stage { width: 100%; background: #020617; border-radius: 10px; padding: 6px; display: flex; justify-content: center; }
+    #markupCanvas { max-width: 100%; max-height: 52dvh; touch-action: none; border-radius: 6px; background: #FFF; }
+
+    /* =========================================================================
+       7. WEBRTC VOICE / VIDEO CALL OVERLAY
+       ========================================================================= */
+    .call-overlay {
+      position: fixed; inset: 0; z-index: 90;
+      background: linear-gradient(160deg, var(--navy-950), var(--navy-800));
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(20px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+    }
+    .call-video-stage {
+      position: relative; flex: 1; margin: 12px 0; border-radius: 18px; overflow: hidden;
+      background: var(--navy-950); border: 2px solid var(--gold-500);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
+    #localVideo {
+      position: absolute; right: 12px; bottom: 12px; width: 108px; height: 152px;
+      object-fit: cover; border-radius: 12px; border: 2px solid var(--gold-400); background: #000;
+    }
+    .call-controls { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .call-btn {
+      width: 58px; height: 58px; border-radius: 50%; font-size: 1.35rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--navy-700); border: 2px solid var(--border-gold); color: var(--white);
+    }
+    .call-btn.active { background: var(--gold-500); color: var(--navy-950); }
+    .call-btn.accept { background: var(--ok); border-color: #A7F3D0; width: 66px; height: 66px; }
+    .call-btn.hangup { background: var(--danger); border-color: #FECACA; width: 66px; height: 66px; }
+
+    .toast-stack {
+      position: fixed; top: calc(10px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      z-index: 99; width: calc(100% - 24px); max-width: 480px;
+      display: flex; flex-direction: column; gap: 7px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: var(--navy-950); color: var(--white);
+      border: 2px solid var(--gold-500); border-radius: 12px; padding: 10px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); font-size: 0.84rem; font-weight: 800;
+    }
+    .toast.err { background: #450A0A; border-color: #F87171; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. APPROVAL GATE (OPTION A: PRESIDENT APPROVAL REQUIRED)
+       ========================================================================= -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="brand-badge lg" onclick="onLogoSecretTap()">
+          <img src="./icon.png" alt="HIROtalk" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="fallback-logo hidden"><span style="font-size:30px;">💬</span><span>HIRO TALK</span></div>
+        </div>
+        <div class="auth-title">HIRO TALK</div>
+        <div class="auth-sub">承認制・現場連携トークシステム</div>
+        <div id="authCloudPill" class="sync-pill" style="margin-top:8px;">☁️ クラウド接続確認中...</div>
+      </div>
+
+      <div class="auth-body">
+        <div id="authLoadingPane" style="text-align:center; padding:18px 0; font-weight:800; color:var(--gold-400);">
+          認証状態を確認しています...
+        </div>
+
+        <!-- オーナー初回セットアップ -->
+        <div id="authOwnerSetupPane" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:var(--gold-100); border:1.5px solid var(--gold-500); border-radius:11px; padding:10px; font-size:0.8rem; color:var(--gold-400); font-weight:800;">
+            👑 オーナー（社長）初回セットアップ：最初に社長アカウントを登録してください。以降、すべての利用開始は社長の承認が必須になります。
+          </div>
+          <div id="autoTaskAdminBox" class="hidden" style="background:var(--navy-900); border:1.5px solid var(--ok); border-radius:11px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:0.8rem; font-weight:800; color:#6EE7B7;">✅ HIROタスクの管理者アカウントを検出しました</div>
+            <div id="autoTaskAdminName" style="font-size:0.88rem; font-weight:900;"></div>
+            <input id="quickOwnerPin" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="HIROタスクの管理PIN（初期0617）" />
+            <button type="button" class="btn btn-gold" onclick="quickInitOwnerFromTask()">👑 この社長アカウントでHIROtalkを開始</button>
+          </div>
+
+          <form onsubmit="handleOwnerManualSetup(event)" style="display:flex; flex-direction:column; gap:9px; border-top:1px solid var(--border-soft); padding-top:10px;">
+            <div style="font-size:0.76rem; color:var(--text-muted); font-weight:800;">または新規入力でオーナー登録：</div>
+            <div><label class="field-label">ログインID</label><input id="setupId" class="input" placeholder="例：hiro" required /></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><label class="field-label">氏名</label><input id="setupName" class="input" placeholder="例：中井（社長）" required /></div>
+              <div><label class="field-label">会社名</label><input id="setupCompany" class="input" placeholder="例：株式会社HIRO" required /></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><label class="field-label">パスコード（4桁以上）</label><input id="setupPass" type="password" class="input" minlength="4" required /></div>
+              <div><label class="field-label">管理PIN（4桁）</label><input id="setupPin" class="input" value="0617" maxlength="4" pattern="[0-9]{4}" required /></div>
+            </div>
+            <button type="submit" class="btn btn-navy">👑 オーナー登録して開始</button>
+          </form>
+        </div>
+
+        <!-- 通常ゲート：ログイン / 新規利用申請（一般ユーザーには管理UI非表示） -->
+        <div id="authNormalPane" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="tab-bar">
+            <button type="button" id="tabAuthLogin" class="tab-btn active" onclick="switchAuthTab('login')">ログイン</button>
+            <button type="button" id="tabAuthApply" class="tab-btn" onclick="switchAuthTab('apply')">新規利用申請</button>
+          </div>
+
+          <form id="formLogin" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <div><label class="field-label">ログインID（または申請した氏名）</label><input id="loginId" class="input" placeholder="IDまたは氏名を入力" required /></div>
+            <div><label class="field-label">パスコード</label><input id="loginPass" type="password" class="input" placeholder="パスコードを入力" required /></div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">ログインする</button>
+            <p style="font-size:0.74rem; color:var(--text-muted); text-align:center;">
+              ※初めての方は「新規利用申請」から社長へ承認を依頼してください。
+            </p>
+          </form>
+
+          <form id="formApply" class="hidden" onsubmit="handleApply(event)" style="display:flex; flex-direction:column; gap:9px;">
+            <div><label class="field-label">希望ログインID（HIROタスクと同じID推奨）</label><input id="applyId" class="input" placeholder="例：tanaka" required /></div>
+            <div><label class="field-label">氏名（必須）</label><input id="applyName" class="input" placeholder="例：田中 太郎" required /></div>
+            <div><label class="field-label">会社名・所属・備考</label><input id="applyCompany" class="input" placeholder="例：〇〇塗装班 / 家族" required /></div>
+            <div><label class="field-label">パスコード（4桁以上）</label><input id="applyPass" type="password" class="input" minlength="4" placeholder="4桁以上" required /></div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">📝 利用申請を送信（社長承認制）</button>
+          </form>
+        </div>
+
+        <!-- 承認待ちロック -->
+        <div id="authPendingPane" class="hidden" style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:2.5rem;">⏳</div>
+          <div style="font-size:1.05rem; font-weight:900; color:var(--gold-400);">社長の承認待ちです</div>
+          <p id="pendingInfoText" style="font-size:0.84rem; color:var(--text-muted); white-space:pre-line;"></p>
+          <button type="button" class="btn btn-gold" onclick="recheckPending()">🔄 承認状況を再確認</button>
+          <button type="button" class="btn btn-ghost" onclick="backToLoginFromPending()">ログイン画面へ戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN APPLICATION SHELL
+       ========================================================================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- LEFT PANE: ROOM LIST -->
+    <aside id="paneList" class="pane-list">
+      <header class="list-header">
+        <div class="list-brand" onclick="onLogoSecretTap()">
+          <div class="brand-badge">
+            <img src="./icon.png" alt="HIROtalk" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="fallback-logo hidden"><span>💬</span><span>TALK</span></div>
+          </div>
+          <div style="min-width:0;">
+            <div class="list-brand-title">HIRO TALK</div>
+            <div class="list-brand-sub">
+              <span id="myNameBadge">ユーザー</span>
+              <span id="syncPill" class="sync-pill">⚡ 軽量同期中</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" class="btn-icon" title="横断検索" onclick="openGlobalSearchModal()">🔍</button>
+          <button type="button" id="btnAdminOpen" class="btn-icon gold hidden" title="承認・メンバー管理" onclick="requestOwnerPinForAdmin()" style="position:relative;">
+            👑
+            <span id="adminPendingBadge" class="pill-cnt hidden" style="position:absolute; top:-5px; right:-5px;">0</span>
+          </button>
+          <button type="button" class="btn-icon" title="設定・キャッシュ" onclick="openSettingsModal()">⚙</button>
+        </div>
+      </header>
+
+      <div class="list-toolbar">
+        <div class="quick-actions-row">
+          <button type="button" class="btn btn-gold btn-sm" onclick="openCreateGroupModal()">＋ グループ</button>
+          <button type="button" class="btn btn-navy btn-sm" onclick="openDmPickerModal()">👤 個人トーク</button>
+          <button type="button" class="btn btn-navy btn-sm" onclick="runTaskAlertCheck(true)">🔔 期限チェック</button>
+        </div>
+        <input id="roomSearchInput" class="input" style="min-height:38px; font-size:0.84rem;" placeholder="トーク名・工事名で絞り込み..." oninput="renderRoomList()" />
+        <div id="roomFilterTabs" class="filter-scroll"></div>
+      </div>
+
+      <div id="roomListEl" class="room-list"></div>
+    </aside>
+
+    <!-- RIGHT PANE: ACTIVE CHAT -->
+    <main id="paneChat" class="pane-chat">
+      <div id="chatEmptyState" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; gap:10px;">
+        <div class="brand-badge lg">
+          <img src="./icon.png" alt="HIROtalk" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="fallback-logo hidden"><span style="font-size:30px;">💬</span><span>HIRO TALK</span></div>
+        </div>
+        <div style="font-size:1.1rem; font-weight:900; color:var(--gold-400);">トークを選択してください</div>
+        <p style="font-size:0.84rem; color:var(--text-muted); max-width:300px;">
+          最新30件の軽量取得＆写真キャッシュ対応。HIROタスク工事グループ・自由グループ・個人トークをサクサク切り替えられます。
+        </p>
+      </div>
+
+      <div id="chatActiveWrap" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+        <header class="chat-header">
+          <button type="button" id="btnBackToList" class="btn-icon" onclick="closeActiveRoomMobile()">◀</button>
+          <div class="chat-header-info" onclick="openRoomMembersModal()">
+            <div id="chatRoomTitle" class="chat-header-title">ルーム名</div>
+            <div id="chatRoomSub" class="chat-header-sub">メンバー情報</div>
+          </div>
+          <div class="chat-header-actions">
+            <button type="button" id="btnRoomMembers" class="btn btn-gold btn-xs" onclick="openRoomMembersModal()">＋メンバー</button>
+            <button type="button" class="btn-icon gold" title="音声通話" onclick="startCallFromRoom('audio')">📞</button>
+            <button type="button" class="btn-icon gold" title="テレビ電話" onclick="startCallFromRoom('video')">📹</button>
+            <button type="button" class="btn-icon" title="写真・ファイル一覧" onclick="openGalleryModal()">🖼</button>
+          </div>
+        </header>
+
+        <div id="todayScheduleBanner" class="top-banner sched hidden"></div>
+        <div id="pinnedMsgBanner" class="top-banner pin hidden" onclick="scrollToPinnedMessage()"></div>
+        <div id="chatMessagesEl" class="chat-messages"></div>
+
+        <div id="replyPreviewBar" class="hidden" style="background:var(--navy-800); border-top:1px solid var(--border-gold); padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="min-width:0; font-size:0.76rem;">
+            <span style="color:var(--gold-400); font-weight:900;">↩ 返信先：</span>
+            <span id="replyPreviewText" style="color:var(--text-muted);"></span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" onclick="clearReplyTarget()">✕</button>
+        </div>
+
+        <div id="stampDrawer" class="stamp-drawer hidden"></div>
+
+        <div class="composer-wrap">
+          <div id="quickPhraseBar" class="quick-phrases"></div>
+          <div class="composer-tools">
+            <label class="btn-icon gold" title="写真送信（赤ペン可）" style="cursor:pointer;">
+              📷
+              <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePickPhoto(event)" />
+            </label>
+            <label class="btn-icon" title="ファイル送信（PDF/Excel等 5MBまで）" style="cursor:pointer;">
+              📎
+              <input type="file" id="attachFileInput" class="hidden" onchange="handlePickFile(event)" />
+            </label>
+            <button type="button" class="btn-icon" title="現場スタンプ" onclick="toggleStampDrawer()">😊</button>
+            <button type="button" id="btnMicChat" class="btn-icon" title="音声入力" onclick="toggleChatVoice()">🎤</button>
+            <button type="button" id="urgentToggleBtn" class="mode-pill" onclick="toggleUrgentMode()">🚨 緊急</button>
+            <button type="button" id="mustReadToggleBtn" class="mode-pill" onclick="toggleMustReadMode()">✅ 必読確認</button>
+            <button type="button" id="btnCameraLaunch" class="mode-pill hidden" onclick="window.open('https://hiroapp0617.github.io/hirocamera/','_blank')">📸 HIROcamera</button>
+          </div>
+          <div class="composer-row">
+            <textarea id="chatInput" class="chat-textarea" rows="1" placeholder="メッセージを入力（@でメンション）..." onkeydown="handleChatInputKeydown(event)"></textarea>
+            <button type="button" class="btn btn-gold" style="min-height:42px; padding:0 16px;" onclick="sendTextMessage()">送信</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       3. MODALS (IPHONE-FRIENDLY: BOTTOM-ALIGNED, TOP X + BOTTOM CLOSE)
+       ========================================================================= -->
+
+  <!-- Owner PIN Modal -->
+  <div id="ownerPinModal" class="modal-bg hidden" style="z-index:85;" onclick="if(event.target===this) closeModal('ownerPinModal')">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-head">
+        <h3>🔑 オーナー（社長）PIN認証</h3>
+        <button type="button" class="modal-x" onclick="closeModal('ownerPinModal')">✕</button>
+      </div>
+      <form onsubmit="verifyOwnerPin(event)">
+        <div class="modal-body">
+          <p style="font-size:0.8rem; color:var(--text-muted);">管理PIN（初期値：0617）を入力してください。</p>
+          <input id="ownerPinInput" type="password" inputmode="numeric" maxlength="4" class="input" placeholder="4桁のPIN" style="text-align:center; font-size:1.35rem; letter-spacing:0.35em;" required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('ownerPinModal')">✕ 閉じる</button>
+          <button type="submit" class="btn btn-gold">認証する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Approval & Member Management Modal -->
+  <div id="adminModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('adminModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>👑 承認・メンバー管理パネル</h3>
+        <button type="button" class="modal-x" onclick="closeModal('adminModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-bar cols-3">
+          <button type="button" id="admTabPending" class="tab-btn active" onclick="switchAdminTab('pending')">⏳ 利用申請</button>
+          <button type="button" id="admTabImport" class="tab-btn" onclick="switchAdminTab('import')">➕ タスクから追加</button>
+          <button type="button" id="admTabMembers" class="tab-btn" onclick="switchAdminTab('members')">👥 承認済一覧</button>
+        </div>
+
+        <div id="admPanePending" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.8rem; color:var(--gold-400); font-weight:800;">承認待ちの申請者</span>
+            <button type="button" class="btn btn-navy btn-xs" onclick="refreshAdminData()">🔄 最新取得</button>
+          </div>
+          <div id="admPendingList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div id="admPaneImport" class="hidden" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="background:var(--gold-100); border:1px solid var(--gold-500); border-radius:10px; padding:9px; font-size:0.78rem; color:var(--gold-400); font-weight:800;">
+            💡 HIROタスクで承認済みのメンバーを、社長権限で1タップ承認追加できます。追加後はHIROタスクと同じID・パスコードですぐログイン可能です。
+          </div>
+          <div id="admTaskImportList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div id="admPaneMembers" class="hidden" style="display:flex; flex-direction:column; gap:9px;">
+          <div id="admMembersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('adminModal')">✕ 閉じる</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="refreshAdminData()">🔄 クラウド再同期</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Group Modal -->
+  <div id="createGroupModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('createGroupModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>👥 新しいグループを作成</h3>
+        <button type="button" class="modal-x" onclick="closeModal('createGroupModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label">グループ名（必須）</label>
+          <input id="newGroupName" class="input" placeholder="例：塗装班 / 資材発注 / 幹部連絡" />
+        </div>
+        <div id="newGroupTypeWrap">
+          <label class="field-label">グループの種類</label>
+          <div class="tab-bar">
+            <button type="button" id="grpTypeWork" class="tab-btn active" onclick="setNewGroupType('group')">👥 現場・仕事グループ</button>
+            <button type="button" id="grpTypeFamily" class="tab-btn" onclick="setNewGroupType('family')">🏠 家族専用（業務非表示）</button>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label class="field-label" style="margin:0;">参加メンバーを選択（タップで簡単追加）</label>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-ghost btn-xs" onclick="toggleAllCreateGroupMembers(true)">全員</button>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="toggleAllCreateGroupMembers(false)">解除</button>
+            </div>
+          </div>
+          <input id="newGroupMemberSearch" class="input" style="min-height:38px; margin-bottom:8px; font-size:0.84rem;" placeholder="名前・会社名で検索..." oninput="renderCreateGroupMembers()" />
+          <div id="newGroupMembersList" style="display:flex; flex-direction:column; gap:7px; max-height:260px; overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('createGroupModal')">✕ 閉じる</button>
+        <button type="button" class="btn btn-gold" onclick="submitCreateGroup()">✅ グループを作成する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DM Picker Modal -->
+  <div id="dmPickerModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('dmPickerModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>👤 個人トーク（1対1）を始める</h3>
+        <button type="button" class="modal-x" onclick="closeModal('dmPickerModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="dmSearchInput" class="input" style="min-height:38px;" placeholder="相手の名前・会社名で検索..." oninput="renderDmPickerList()" />
+        <div id="dmPickerList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('dmPickerModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Members & Easy Add Modal -->
+  <div id="roomMembersModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('roomMembersModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="roomMembersModalTitle">👥 メンバー管理・追加</h3>
+        <button type="button" class="modal-x" onclick="closeModal('roomMembersModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label">現在の参加メンバー</label>
+          <div id="currentRoomMembersList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div id="addMemberSection" style="border-top:1.5px solid var(--border-gold); padding-top:11px; display:flex; flex-direction:column; gap:8px;">
+          <label class="field-label" style="margin:0;">➕ このトークにメンバーを追加する</label>
+          <div id="syncToTaskToggleWrap" class="hidden" style="background:var(--gold-100); border:1.5px solid var(--gold-500); border-radius:10px; padding:9px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem; font-weight:800; color:var(--gold-400);">
+              <input type="checkbox" id="chkSyncMemberToTask" checked style="width:20px; height:20px; accent-color:var(--gold-500);" />
+              <span>🏗️ HIROタスク側のこの工事の共有メンバーにも同時に追加する</span>
+            </label>
+          </div>
+          <input id="addMemberSearch" class="input" style="min-height:38px; font-size:0.84rem;" placeholder="追加したい人の名前で検索..." oninput="renderAddableMembers()" />
+          <div id="addableMembersList" style="display:flex; flex-direction:column; gap:7px; max-height:220px; overflow-y:auto;"></div>
+          <button type="button" class="btn btn-gold" onclick="submitAddMembersToRoom()">✅ 選択したメンバーを追加する</button>
+        </div>
+
+        <div id="adminRoomDangerWrap" class="hidden" style="border-top:1px solid var(--border-soft); padding-top:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.76rem; color:var(--text-muted);">社長専用操作</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteActiveRoom()">🗑 このトークを削除</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('roomMembersModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Target Picker -->
+  <div id="callTargetModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('callTargetModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="callTargetTitle">📞 通話する相手を選択</h3>
+        <button type="button" class="modal-x" onclick="closeModal('callTargetModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="callTargetList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('callTargetModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read Receipts & Must-Read Status Modal -->
+  <div id="readsModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('readsModal')">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="readsModalTitle">👁 既読・未読メンバー一覧</h3>
+        <button type="button" class="modal-x" onclick="closeModal('readsModal')">✕</button>
+      </div>
+      <div class="modal-body" id="readsModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('readsModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message to HIROタスク Modal -->
+  <div id="toTaskModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('toTaskModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📝 トーク内容をHIROタスクへ登録</h3>
+        <button type="button" class="modal-x" onclick="closeModal('toTaskModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label">登録先の工事（HIROタスク）</label>
+          <select id="ttProject" class="select"></select>
+        </div>
+        <div>
+          <label class="field-label">タスク内容（必須）</label>
+          <input id="ttTitle" class="input" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div><label class="field-label">期限日</label><input id="ttDue" type="date" class="input" /></div>
+          <div><label class="field-label">担当者</label><input id="ttAssignee" class="input" /></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px;">
+          <div>
+            <label class="field-label">工程</label>
+            <select id="ttPhase" class="select">
+              <option>仮設</option><option>躯体</option><option>外装</option><option>防水</option>
+              <option>塗装</option><option>内装</option><option>設備</option><option>検査</option><option>事務</option><option>その他</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">優先度</label>
+            <select id="ttPriority" class="select">
+              <option value="high">▲ 高</option><option value="medium" selected>● 中</option><option value="low">▼ 低</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">ボール</label>
+            <select id="ttBall" class="select">
+              <option>自社</option><option>元請</option><option>協力業者</option><option>施主</option><option>設計</option><option>役所</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">備考（元の発言・添付写真も自動引き継ぎ）</label>
+          <textarea id="ttRemarks" class="textarea"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('toTaskModal')">✕ 閉じる</button>
+        <button type="button" class="btn btn-gold" onclick="submitMessageToTask()">💾 HIROタスクへ登録する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Red-Pen Markup Modal -->
+  <div id="markupModal" class="modal-bg hidden" style="z-index:80;" onclick="if(event.target===this) closeModal('markupModal')">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-head">
+        <h3>📷 写真送信・赤ペンマーキング</h3>
+        <button type="button" class="modal-x" onclick="closeModal('markupModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <button type="button" id="mkFree" class="btn btn-gold btn-xs" onclick="setMkMode('free')">🖊 ペン</button>
+          <button type="button" id="mkCircle" class="btn btn-ghost btn-xs" onclick="setMkMode('circle')">⭕ ◯</button>
+          <button type="button" id="mkRect" class="btn btn-ghost btn-xs" onclick="setMkMode('rect')">⬜ □</button>
+          <button type="button" id="mkArrow" class="btn btn-ghost btn-xs" onclick="setMkMode('arrow')">↗ 矢印</button>
+          <select id="mkColor" class="select" style="width:auto; min-height:30px; padding:2px 8px; font-size:0.76rem;">
+            <option value="#EF4444">赤</option><option value="#FACC15">黄</option><option value="#FFFFFF">白</option><option value="#3B82F6">青</option><option value="#10B981">緑</option>
+          </select>
+          <select id="mkWidth" class="select" style="width:auto; min-height:30px; padding:2px 8px; font-size:0.76rem;">
+            <option value="0.005">細</option><option value="0.009" selected>中</option><option value="0.015">太</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-xs" onclick="undoMk()">↩ 戻す</button>
+          <button type="button" class="btn btn-ghost btn-xs" onclick="clearMk()">全消去</button>
+        </div>
+        <div class="canvas-stage"><canvas id="markupCanvas"></canvas></div>
+        <input id="photoCaptionInput" class="input" style="min-height:40px;" placeholder="写真に添えるコメント（任意）..." />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('markupModal')">✕ 閉じる</button>
+        <button type="button" class="btn btn-gold" onclick="sendMarkedPhoto()">📤 この写真を送信</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Photo & File Gallery Modal -->
+  <div id="galleryModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('galleryModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🖼 写真・📎 ファイル一覧</h3>
+        <button type="button" class="modal-x" onclick="closeModal('galleryModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-bar">
+          <button type="button" id="galTabPhotos" class="tab-btn active" onclick="switchGalleryTab('photos')">🖼 写真一覧</button>
+          <button type="button" id="galTabFiles" class="tab-btn" onclick="switchGalleryTab('files')">📎 ファイル一覧</button>
+        </div>
+        <div id="galPhotosGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:7px;"></div>
+        <div id="galFilesList" class="hidden" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('galleryModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="globalSearchModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('globalSearchModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔍 取得済みトーク横断検索</h3>
+        <button type="button" class="modal-x" onclick="closeModal('globalSearchModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="globalSearchInput" class="input" placeholder="キーワード・送信者名・ファイル名で検索..." oninput="runGlobalSearch()" />
+        <div id="globalSearchResults" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('globalSearchModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings, Alert Bot & Media Cache Modal -->
+  <div id="settingsModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3>⚙ 設定・キャッシュ管理</h3>
+        <button type="button" class="modal-x" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--navy-900); padding:11px; border-radius:11px; border:1px solid var(--border-gold); display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.84rem; font-weight:900; color:var(--gold-400);">🤖 HIROタスク期限アラートBot設定</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:0.82rem;">何日前から期限間近アラートを出すか</span>
+            <select id="settingAlertDays" class="select" style="width:110px; min-height:36px;" onchange="saveAlertSettings()">
+              <option value="1">1日前</option><option value="2">2日前</option>
+              <option value="3">3日前</option><option value="5">5日前</option><option value="7">7日前</option>
+            </select>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+            <input type="checkbox" id="settingSoundOn" checked onchange="saveAlertSettings()" style="width:18px; height:18px; accent-color:var(--gold-500);" />
+            <span>🔔 新着・緊急・期限アラート時に通知音を鳴らす</span>
+          </label>
+          <button type="button" class="btn btn-gold btn-sm" onclick="runTaskAlertCheck(true)">🔔 今すぐ全工事の期限をチェック</button>
+        </div>
+
+        <div style="background:var(--navy-900); padding:11px; border-radius:11px; border:1px solid var(--border-soft); display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.84rem; font-weight:900; color:var(--gold-400);">⚡ 高速メディアキャッシュ（IndexedDB）</div>
+          <div id="cacheInfoText" style="font-size:0.78rem; color:var(--text-muted);">集計中...</div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearMediaCache()">🧹 端末内メディアキャッシュを整理（クラウド原本は消えません）</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <button type="button" class="btn btn-navy btn-sm" onclick="manualFullSync()">🔄 HIROタスク・工事・ルーム一覧を最新同期</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportChatBackup()">💾 取得済みトーク履歴をJSON保存</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">🚪 ログアウト</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('settingsModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Preview Modal -->
+  <div id="imagePreviewModal" class="modal-bg hidden" style="z-index:88;" onclick="closeModal('imagePreviewModal')">
+    <div style="max-width:94vw; max-height:88dvh; display:flex; flex-direction:column; align-items:center; gap:10px;" onclick="event.stopPropagation()">
+      <img id="previewImgEl" src="" alt="拡大写真" style="max-width:100%; max-height:76dvh; border-radius:12px; border:2px solid var(--gold-500);" />
+      <div style="display:flex; gap:8px;">
+        <a id="previewDownloadLink" download="hirotalk_photo.jpg" class="btn btn-navy btn-sm">⬇ 保存</a>
+        <button type="button" class="btn btn-gold btn-sm" onclick="closeModal('imagePreviewModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       4. WEBRTC VOICE & VIDEO CALL OVERLAY
+       ========================================================================= -->
+  <div id="callOverlay" class="call-overlay hidden">
+    <div style="text-align:center;">
+      <div id="callModeBadge" class="badge badge-gold" style="margin-bottom:6px;">📞 音声通話</div>
+      <div id="callPeerName" style="font-size:1.3rem; font-weight:900; color:var(--white);">通話相手</div>
+      <div id="callStatusText" style="font-size:0.88rem; color:var(--gold-400); font-weight:800; margin-top:3px;">発信中...</div>
+    </div>
+
+    <div class="call-video-stage">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted class="hidden"></video>
+      <div id="audioOnlyAvatar" style="position:absolute; display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div class="brand-badge lg" style="margin:0;">
+          <img src="./icon.png" alt="HIROtalk" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="fallback-logo hidden"><span style="font-size:30px;">📞</span><span>CALL</span></div>
+        </div>
+        <div style="font-size:0.84rem; color:var(--text-muted); font-weight:800;">音声通話接続</div>
+      </div>
+    </div>
+
+    <div id="callIncomingControls" class="call-controls hidden">
+      <button type="button" class="call-btn hangup" onclick="declineIncomingCall()" title="拒否">📵</button>
+      <button type="button" class="call-btn accept" onclick="acceptIncomingCall()" title="応答">📞</button>
+    </div>
+
+    <div id="callActiveControls" class="call-controls">
+      <button type="button" id="btnCallMute" class="call-btn" onclick="toggleCallMute()" title="ミュート">🎤</button>
+      <button type="button" id="btnCallCam" class="call-btn hidden" onclick="toggleCallCamera()" title="カメラON/OFF">📹</button>
+      <button type="button" id="btnCallFlip" class="call-btn hidden" onclick="flipCallCamera()" title="内外カメラ切替">🔄</button>
+      <button type="button" class="call-btn hangup" onclick="endActiveCall()" title="終了">📵</button>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    /* =========================================================================
+       1. FIREBASE CONFIG & CONSTANTS (ZERO EXTERNAL SDK)
+       ========================================================================= */
+    const FB_DB_URL = "https://hirotasuku-f6d4d-default-rtdb.firebaseio.com";
+    const PAGE_SIZE = 30;
+
+    const FIELD_STAMPS = [
+      { code: 'ok', emoji: '👍', label: '了解！' },
+      { code: 'checked', emoji: '✅', label: '確認しました' },
+      { code: 'going', emoji: '🏃', label: '向かってます' },
+      { code: 'working', emoji: '🔧', label: '対応中です' },
+      { code: 'done', emoji: '🎉', label: '作業完了！' },
+      { code: 'callme', emoji: '📞', label: '要電話お願いします' }
+    ];
+
+    const QUICK_PHRASES = [
+      '了解しました！', '確認しました。', '現場到着しました。',
+      '搬入完了しました。', '是正完了しました。写真送ります。', 'お疲れ様です！'
+    ];
+
+    const GROUP_TAGS = {
+      staff: { label: '🏢 社内・現場', cls: 'badge-gold' },
+      partner: { label: '🔧 協力業者', cls: 'badge-navy' },
+      family: { label: '🏠 家族', cls: 'badge-family' }
+    };
+
+    /* =========================================================================
+       2. INDEXEDDB (3 SEPARATE STORES: kv / messages / mediaCache)
+       ========================================================================= */
+    const DB_NAME = 'HIROtalkDB';
+    const DB_VER = 2;
+    let idb = null;
+
+    let state = {
+      chatUsers: [],
+      taskUsers: [],
+      taskProjects: [],
+      taskSchedules: [],
+      siteColors: {},
+      rooms: {},
+      reads: {},
+      botLogs: {},
+      currentUserId: null,
+      pendingUserId: null,
+      adminPinHash: null,
+      activeRoomId: null,
+      roomFilter: 'all',
+      settings: { alertDays: 3, soundOn: true },
+      syncQueue: []
+    };
+
+    let roomMessages = {};
+    let roomHasMore = {};
+    let roomLoadingOlder = {};
+    let roomReactions = {};
+    let roomAcks = {};
+    let memMediaCache = new Map();
+    let inflightMedia = new Map();
+
+    let replyTarget = null;
+    let urgentMode = false;
+    let mustReadMode = false;
+    let newGroupType = 'group';
+    let toTaskSourceMsg = null;
+    let ownerPinPurpose = 'admin';
+    let logoTapTimes = [];
+
+    let sseRooms = null;
+    let sseActiveRoom = null;
+    let sseCalls = null;
+    let taskPollTimer = null;
+    let lastRoomSeqMap = {};
+    let initialLoadDone = false;
+
+    let mkMode = 'free', mkHistory = [], mkBaseImg = null, mkDrawing = false, mkStartX = 0, mkStartY = 0;
+
+    let callState = {
+      activeCallId: null, callObj: null, pc: null, localStream: null,
+      facingMode: 'user', muted: false, camOff: false,
+      timerInt: null, pollInt: null, ringInt: null,
+      addedIceKeys: new Set(), pendingCallMode: 'audio'
+    };
+
+    function openIDB() {
+      return new Promise(resolve => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+          if (!d.objectStoreNames.contains('messages')) {
+            const ms = d.createObjectStore('messages', { keyPath: 'id' });
+            ms.createIndex('by_room', 'roomId', { unique: false });
+          }
+          if (!d.objectStoreNames.contains('mediaCache')) {
+            d.createObjectStore('mediaCache', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = e => { idb = e.target.result; resolve(idb); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveCoreState() {
+      try {
+        localStorage.setItem('hirotalk_session_v2', JSON.stringify({
+          currentUserId: state.currentUserId,
+          pendingUserId: state.pendingUserId,
+          settings: state.settings
+        }));
+      } catch (e) {}
+      try {
+        const d = idb || await openIDB();
+        if (!d) return;
+        await new Promise(res => {
+          const tx = d.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(state, 'coreState');
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      } catch (e) {}
+    }
+
+    async function loadCoreState() {
+      try {
+        const d = idb || await openIDB();
+        if (d) {
+          const saved = await new Promise(res => {
+            const tx = d.transaction('kv', 'readonly');
+            const req = tx.objectStore('kv').get('coreState');
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          });
+          if (saved) state = { ...state, ...saved };
+        }
+        const sess = JSON.parse(localStorage.getItem('hirotalk_session_v2') || 'null');
+        if (sess) {
+          if (!state.currentUserId && sess.currentUserId) state.currentUserId = sess.currentUserId;
+          if (!state.pendingUserId && sess.pendingUserId) state.pendingUserId = sess.pendingUserId;
+          if (sess.settings) state.settings = { ...state.settings, ...sess.settings };
+        }
+      } catch (e) {}
+    }
+
+    async function idbPutMessages(msgs) {
+      if (!msgs || !msgs.length) return;
+      try {
+        const d = idb || await openIDB();
+        if (!d) return;
+        await new Promise(res => {
+          const tx = d.transaction('messages', 'readwrite');
+          const store = tx.objectStore('messages');
+          msgs.forEach(m => { if (m && m.id && m.roomId) store.put(m); });
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      } catch (e) {}
+    }
+
+    async function idbLoadRoomMessages(roomId) {
+      try {
+        const d = idb || await openIDB();
+        if (!d) return [];
+        return await new Promise(res => {
+          const tx = d.transaction('messages', 'readonly');
+          const idx = tx.objectStore('messages').index('by_room');
+          const req = idx.getAll(roomId);
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => res([]);
+        });
+      } catch (e) { return []; }
+    }
+
+    async function idbGetAllCachedMessages() {
+      try {
+        const d = idb || await openIDB();
+        if (!d) return [];
+        return await new Promise(res => {
+          const tx = d.transaction('messages', 'readonly');
+          const req = tx.objectStore('messages').getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => res([]);
+        });
+      } catch (e) { return []; }
+    }
+
+    async function idbPutMedia(mediaObj) {
+      if (!mediaObj || !mediaObj.id) return;
+      memMediaCache.set(mediaObj.id, mediaObj.data);
+      try {
+        const d = idb || await openIDB();
+        if (!d) return;
+        await new Promise(res => {
+          const tx = d.transaction('mediaCache', 'readwrite');
+          tx.objectStore('mediaCache').put({ ...mediaObj, cachedAt: Date.now() });
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      } catch (e) {}
+    }
+
+    async function idbGetMedia(mediaId) {
+      if (!mediaId) return null;
+      if (memMediaCache.has(mediaId)) return { id: mediaId, data: memMediaCache.get(mediaId) };
+      try {
+        const d = idb || await openIDB();
+        if (!d) return null;
+        const rec = await new Promise(res => {
+          const tx = d.transaction('mediaCache', 'readonly');
+          const req = tx.objectStore('mediaCache').get(mediaId);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+        if (rec && rec.data) memMediaCache.set(mediaId, rec.data);
+        return rec;
+      } catch (e) { return null; }
+    }
+
+    async function getOrFetchMedia(mediaId) {
+      if (!mediaId) return null;
+      const cached = await idbGetMedia(mediaId);
+      if (cached && cached.data) return cached;
+      if (inflightMedia.has(mediaId)) return inflightMedia.get(mediaId);
+
+      const prom = (async () => {
+        const res = await fbFetch(`chat/media/${mediaId}`, 'GET');
+        inflightMedia.delete(mediaId);
+        if (res.ok && res.data && res.data.data) {
+          await idbPutMedia(res.data);
+          return res.data;
+        }
+        return null;
+      })();
+      inflightMedia.set(mediaId, prom);
+      return prom;
+    }
+
+    /* =========================================================================
+       3. CRYPTO & FIREBASE REST API (100% COMPATIBLE WITH HIROタスク)
+       ========================================================================= */
+    function safeKey(str) {
+      const s = String(str || '').trim().toLowerCase();
+      const bytes = new TextEncoder().encode(s);
+      let hex = 'k_';
+      for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+      return hex;
+    }
+
+    async function sha256(str) {
+      const txt = 'hirotasuku_sec_v3::' + String(str || '');
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h = 2166136261;
+      for (let i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 16777619);
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function makeOrderedMsgId(ts = Date.now(), tag = '') {
+      const padded = String(ts).padStart(13, '0');
+      const rnd = Math.random().toString(36).slice(2, 6);
+      return `m_${padded}_${tag ? tag + '_' : ''}${rnd}`;
+    }
+
+    function dbUrl(path, query = '') {
+      const base = `${FB_DB_URL.replace(/\/+$/, '')}/${path}.json`;
+      return query ? `${base}?${query}` : base;
+    }
+
+    async function fbFetch(path, method = 'GET', body = null, query = '') {
+      if (!navigator.onLine) return { ok: false, offline: true, data: null };
+      try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (body !== null) opts.body = JSON.stringify(body);
+        const res = await fetch(dbUrl(path, query), opts);
+        if (!res.ok) return { ok: false, status: res.status, data: null };
+        const data = await res.json();
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, error: e.message, data: null };
+      }
+    }
+
+    async function enqueueOrSend(path, method, body) {
+      const res = await fbFetch(path, method, body);
+      if (res.ok) { updateSyncBadge(true); return true; }
+      state.syncQueue.push({ path, method, body, ts: Date.now() });
+      await saveCoreState();
+      updateSyncBadge(false);
+      return false;
+    }
+
+    async function flushSyncQueue() {
+      if (!navigator.onLine || !state.syncQueue.length) return;
+      const remain = [];
+      for (const item of state.syncQueue) {
+        const res = await fbFetch(item.path, item.method, item.body);
+        if (!res.ok) remain.push(item);
+      }
+      state.syncQueue = remain;
+      await saveCoreState();
+      updateSyncBadge(remain.length === 0);
+    }
+
+    function updateSyncBadge(onlineOk) {
+      const pill = document.getElementById('syncPill');
+      const authPill = document.getElementById('authCloudPill');
+      const qLen = (state.syncQueue || []).length;
+      if (!navigator.onLine) {
+        if (pill) { pill.className = 'sync-pill offline'; pill.textContent = `⚡ オフライン(${qLen})`; }
+        if (authPill) { authPill.className = 'sync-pill offline'; authPill.textContent = '⚡ オフライン動作中'; }
+      } else if (!onlineOk || qLen > 0) {
+        if (pill) { pill.className = 'sync-pill offline'; pill.textContent = `⏳ 送信待ち(${qLen})`; }
+        if (authPill) { authPill.className = 'sync-pill'; authPill.textContent = '☁️ クラウド接続済'; }
+      } else {
+        if (pill) { pill.className = 'sync-pill'; pill.textContent = '⚡ 軽量同期中'; }
+        if (authPill) { authPill.className = 'sync-pill'; authPill.textContent = '☁️ クラウド接続済'; }
+      }
+    }
+
+    /* =========================================================================
+       4. WEB AUDIO NOTIFICATION & RINGTONE SYNTHESIZER
+       ========================================================================= */
+    let audioCtx = null;
+    function playTone(type = 'msg') {
+      if (!state.settings?.soundOn && type !== 'ring') return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const beep = (freq, start, dur, vol = 0.14, wave = 'sine') => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = wave; osc.frequency.setValueAtTime(freq, now + start);
+          g.gain.setValueAtTime(vol, now + start);
+          g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now + start); osc.stop(now + start + dur);
+        };
+        if (type === 'msg') { beep(880, 0, 0.12); beep(1174, 0.1, 0.16); }
+        else if (type === 'urgent' || type === 'bot') {
+          beep(980, 0, 0.14, 0.2, 'triangle'); beep(740, 0.16, 0.14, 0.2, 'triangle'); beep(980, 0.32, 0.2, 0.2, 'triangle');
+        } else if (type === 'ring') {
+          beep(659, 0, 0.25, 0.18); beep(880, 0.28, 0.3, 0.18);
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       5. AUTHENTICATION, HIDDEN OWNER GATE & MEMBER LINKING (OPTION A)
+       ========================================================================= */
+    function currentUser() { return (state.chatUsers || []).find(u => u.id === state.currentUserId) || null; }
+    function isAdmin() { const u = currentUser(); return Boolean(u && u.role === 'admin'); }
+    function isFamilyUser(u = currentUser()) { return Boolean(u && (u.role === 'admin' || u.groupTag === 'family')); }
+
+    async function syncUsersAndPin() {
+      const [cuRes, tuRes, chatPinRes, taskPinRes] = await Promise.all([
+        fbFetch('chat/users', 'GET'),
+        fbFetch('users', 'GET'),
+        fbFetch('chat/meta/adminPinHash', 'GET'),
+        fbFetch('meta/adminPinHash', 'GET')
+      ]);
+      if (cuRes.ok) state.chatUsers = Object.values(cuRes.data || {}).filter(u => u && u.id);
+      if (tuRes.ok) state.taskUsers = Object.values(tuRes.data || {}).filter(u => u && u.id);
+      if (chatPinRes.ok && chatPinRes.data) state.adminPinHash = chatPinRes.data;
+      else if (taskPinRes.ok && taskPinRes.data) state.adminPinHash = taskPinRes.data;
+      await saveCoreState();
+    }
+
+    async function bootAuth() {
+      if (navigator.onLine) await syncUsersAndPin();
+      document.getElementById('authLoadingPane').classList.add('hidden');
+      renderAuthGate();
+      if (new URLSearchParams(location.search).get('owner') === '1') {
+        setTimeout(() => openOwnerPinModal('secret_login'), 200);
+      }
+    }
+
+    function renderAuthGate() {
+      updateSyncBadge(navigator.onLine);
+      const gate = document.getElementById('authGate');
+      const shell = document.getElementById('appShell');
+      const u = currentUser();
+
+      if (u && u.status === 'approved') {
+        gate.classList.add('hidden');
+        shell.classList.remove('hidden');
+        document.getElementById('myNameBadge').textContent = `${u.role === 'admin' ? '👑 ' : ''}${u.name}`;
+        document.getElementById('btnAdminOpen').classList.toggle('hidden', u.role !== 'admin');
+        updateAdminPendingBadge();
+        renderRoomList();
+        syncLightweightRoomsAndTask(false).then(() => {
+          initialLoadDone = true;
+          runTaskAlertCheck(false);
+          startLightweightWatchers();
+        });
+        return;
+      }
+
+      stopLightweightWatchers();
+      shell.classList.add('hidden');
+      gate.classList.remove('hidden');
+      document.getElementById('authOwnerSetupPane').classList.add('hidden');
+      document.getElementById('authNormalPane').classList.add('hidden');
+      document.getElementById('authPendingPane').classList.add('hidden');
+
+      const hasChatAdmin = state.chatUsers.some(x => x.role === 'admin');
+      if (!hasChatAdmin) {
+        document.getElementById('authOwnerSetupPane').classList.remove('hidden');
+        const taskAdmin = state.taskUsers.find(x => x.role === 'admin' && x.status === 'approved');
+        const box = document.getElementById('autoTaskAdminBox');
+        if (taskAdmin) {
+          box.classList.remove('hidden');
+          document.getElementById('autoTaskAdminName').textContent = `👑 ${taskAdmin.name}（${taskAdmin.company || '-'} / ID: ${taskAdmin.loginId}）`;
+        } else {
+          box.classList.add('hidden');
+        }
+        return;
+      }
+
+      const pend = state.chatUsers.find(x => x.id === state.pendingUserId && x.status === 'pending');
+      if (pend) {
+        document.getElementById('authPendingPane').classList.remove('hidden');
+        document.getElementById('pendingInfoText').textContent =
+          `申請者：${pend.name}（${pend.company || '-'}）\nログインID：${pend.loginId}\n\n社長の承認が完了したら「🔄 承認状況を再確認」を押してください。`;
+        return;
+      }
+      document.getElementById('authNormalPane').classList.remove('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isL = tab === 'login';
+      document.getElementById('tabAuthLogin').classList.toggle('active', isL);
+      document.getElementById('tabAuthApply').classList.toggle('active', !isL);
+      document.getElementById('formLogin').classList.toggle('hidden', !isL);
+      document.getElementById('formApply').classList.toggle('hidden', isL);
+    }
+
+    async function quickInitOwnerFromTask() {
+      const taskAdmin = state.taskUsers.find(x => x.role === 'admin' && x.status === 'approved');
+      if (!taskAdmin) return;
+      const pin = document.getElementById('quickOwnerPin').value.trim();
+      const h = await sha256(pin);
+      const def = await sha256('0617');
+      if (h !== (state.adminPinHash || def)) { showToast('管理PINが正しくありません。', true); return; }
+
+      const now = Date.now();
+      const ownerObj = {
+        id: taskAdmin.id, loginId: taskAdmin.loginId, name: taskAdmin.name, company: taskAdmin.company || '',
+        passHash: taskAdmin.passHash, role: 'admin', status: 'approved', groupTag: 'staff',
+        taskUserId: taskAdmin.id, createdAt: now, updatedAt: now
+      };
+      state.chatUsers.push(ownerObj);
+      state.currentUserId = ownerObj.id;
+      await saveCoreState();
+      await enqueueOrSend(`chat/users/${ownerObj.id}`, 'PUT', ownerObj);
+      await enqueueOrSend('chat/meta/adminPinHash', 'PUT', state.adminPinHash || def);
+      await ensureDefaultCompanyRoom(ownerObj);
+      showToast(`👑 オーナー「${ownerObj.name}」としてHIROtalkを開始しました！`);
+      renderAuthGate();
+    }
+
+    async function handleOwnerManualSetup(e) {
+      e.preventDefault();
+      const loginId = document.getElementById('setupId').value.trim();
+      const name = document.getElementById('setupName').value.trim();
+      const company = document.getElementById('setupCompany').value.trim();
+      const pass = document.getElementById('setupPass').value;
+      const pin = document.getElementById('setupPin').value.trim();
+      if (!loginId || !name || pass.length < 4 || !/^\d{4}$/.test(pin)) {
+        showToast('入力内容（パスコード4桁以上・管理PIN4桁）を確認してください。', true); return;
+      }
+      const id = safeKey(loginId);
+      const matchedTask = state.taskUsers.find(t => t.id === id || t.name === name);
+      const now = Date.now();
+      const ownerObj = {
+        id, loginId, name, company, passHash: await sha256(pass), role: 'admin', status: 'approved',
+        groupTag: 'staff', taskUserId: matchedTask ? matchedTask.id : id, createdAt: now, updatedAt: now
+      };
+      const pinHash = await sha256(pin);
+      state.chatUsers.push(ownerObj);
+      state.currentUserId = id;
+      state.adminPinHash = pinHash;
+      await saveCoreState();
+      await enqueueOrSend(`chat/users/${id}`, 'PUT', ownerObj);
+      await enqueueOrSend('chat/meta/adminPinHash', 'PUT', pinHash);
+      await ensureDefaultCompanyRoom(ownerObj);
+      showToast(`👑 オーナー「${name}」として登録しました！`);
+      renderAuthGate();
+    }
+
+    async function ensureDefaultCompanyRoom(owner) {
+      const rid = 'room_all_company';
+      if (state.rooms[rid]) return;
+      const now = Date.now();
+      const r = {
+        id: rid, type: 'group', name: '📢 全社連絡ボード', members: [owner.id],
+        createdById: owner.id, createdByName: owner.name, createdAt: now, updatedAt: now,
+        msgSeq: 0, lastMsgText: 'HIROtalkが開設されました', lastMsgAt: now, lastMsgBy: owner.name
+      };
+      state.rooms[rid] = r;
+      await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', r);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (navigator.onLine) await syncUsersAndPin();
+      const rawInput = document.getElementById('loginId').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const id = safeKey(rawInput);
+      const hash = await sha256(pass);
+
+      const found = state.chatUsers.find(u => (u.id === id || u.name === rawInput) && u.passHash === hash);
+      if (!found) {
+        showToast('未登録、またはID・パスコードが正しくありません。初回は「新規利用申請」をしてください。', true);
+        return;
+      }
+      if (found.status === 'suspended') { showToast('このアカウントは現在利用停止中です。', true); return; }
+      if (found.status === 'pending') {
+        state.pendingUserId = found.id; await saveCoreState(); renderAuthGate(); return;
+      }
+      state.currentUserId = found.id; state.pendingUserId = null;
+      await saveCoreState();
+      showToast(`ようこそ、${found.name} さん`);
+      renderAuthGate();
+    }
+
+    async function handleApply(e) {
+      e.preventDefault();
+      if (navigator.onLine) await syncUsersAndPin();
+      const loginId = document.getElementById('applyId').value.trim();
+      const name = document.getElementById('applyName').value.trim();
+      const company = document.getElementById('applyCompany').value.trim();
+      const pass = document.getElementById('applyPass').value;
+      const id = safeKey(loginId);
+      if (state.chatUsers.some(u => u.id === id)) {
+        showToast('そのログインIDは既に登録または申請済みです。', true); return;
+      }
+      const matchedTask = state.taskUsers.find(t => t.id === id || t.name === name);
+      const now = Date.now();
+      const userObj = {
+        id, loginId, name, company, passHash: await sha256(pass),
+        role: 'user', status: 'pending', groupTag: 'staff',
+        taskUserId: matchedTask ? matchedTask.id : null, createdAt: now, updatedAt: now
+      };
+      state.chatUsers.push(userObj);
+      state.pendingUserId = id;
+      await saveCoreState();
+      await enqueueOrSend(`chat/users/${id}`, 'PUT', userObj);
+      showToast('📝 利用申請を送信しました。社長の承認をお待ちください。');
+      renderAuthGate();
+    }
+
+    async function recheckPending() {
+      if (navigator.onLine) await syncUsersAndPin();
+      const u = state.chatUsers.find(x => x.id === state.pendingUserId);
+      if (u && u.status === 'approved') {
+        state.currentUserId = u.id; state.pendingUserId = null;
+        await saveCoreState(); showToast('✅ 承認が確認されました！'); renderAuthGate();
+      } else {
+        showToast('まだ承認待ちの状態です。');
+      }
+    }
+    async function backToLoginFromPending() { state.pendingUserId = null; await saveCoreState(); renderAuthGate(); }
+    async function handleLogout() {
+      closeModal('settingsModal');
+      state.currentUserId = null; state.activeRoomId = null;
+      stopLightweightWatchers(); await saveCoreState(); renderAuthGate();
+      showToast('ログアウトしました。');
+    }
+
+    function onLogoSecretTap() {
+      const now = Date.now();
+      logoTapTimes = logoTapTimes.filter(t => now - t < 3000);
+      logoTapTimes.push(now);
+      if (logoTapTimes.length >= 5) {
+        logoTapTimes = [];
+        openOwnerPinModal(currentUser() && isAdmin() ? 'admin' : 'secret_login');
+      }
+    }
+    function requestOwnerPinForAdmin() { openOwnerPinModal('admin'); }
+    function openOwnerPinModal(purpose) {
+      ownerPinPurpose = purpose;
+      document.getElementById('ownerPinInput').value = '';
+      document.getElementById('ownerPinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('ownerPinInput').focus(), 60);
+    }
+    async function verifyOwnerPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('ownerPinInput').value.trim();
+      const h = await sha256(pin);
+      const def = await sha256('0617');
+      if (h !== (state.adminPinHash || def)) { showToast('管理PINが正しくありません。', true); return; }
+      closeModal('ownerPinModal');
+      if (ownerPinPurpose === 'secret_login') {
+        if (navigator.onLine) await syncUsersAndPin();
+        const adm = state.chatUsers.find(u => u.role === 'admin' && u.status === 'approved');
+        if (adm) {
+          state.currentUserId = adm.id; state.pendingUserId = null;
+          await saveCoreState(); renderAuthGate();
+          setTimeout(() => openAdminModal(), 300);
+        } else {
+          showToast('先にオーナー初期設定を行ってください。', true);
+        }
+      } else {
+        openAdminModal();
+      }
+    }
+
+    /* =========================================================================
+       6. LIGHTWEIGHT SYNC ENGINE (ONLY ROOMS + LATEST 30 MSGS + MEDIA CACHE)
+       ========================================================================= */
+    async function syncRoomsOnly(notifyNew = false) {
+      const u = currentUser();
+      if (!u || !navigator.onLine) return;
+      await flushSyncQueue();
+
+      const [roomsRes, readsRes] = await Promise.all([
+        fbFetch('chat/rooms', 'GET'),
+        fbFetch('chat/reads', 'GET')
+      ]);
+      if (!roomsRes.ok) return;
+      updateSyncBadge(true);
+
+      const nextRooms = roomsRes.data || {};
+      if (readsRes.ok) state.reads = readsRes.data || {};
+
+      let notified = false;
+      Object.values(nextRooms).forEach(r => {
+        if (!r || !r.id || !canViewRoom(r, u)) return;
+        const prevKey = lastRoomSeqMap[r.id];
+        const curKey = `${r.msgSeq || 0}_${r.lastMsgAt || 0}`;
+        if (notifyNew && initialLoadDone && prevKey && prevKey !== curKey && r.lastMsgById !== u.id) {
+          if (!notified) {
+            notified = true;
+            playTone(r.lastMsgUrgent ? 'urgent' : 'msg');
+            showToast(`${r.lastMsgUrgent ? '🚨' : '💬'}【${getRoomDisplayName(r)}】${r.lastMsgBy || ''}: ${(r.lastMsgText || '').slice(0, 36)}`, Boolean(r.lastMsgUrgent));
+          }
+          if (state.activeRoomId === r.id) {
+            fetchRoomLatestMessages(r.id, false);
+          }
+        }
+        lastRoomSeqMap[r.id] = curKey;
+      });
+
+      state.rooms = nextRooms;
+      await saveCoreState();
+      renderRoomList();
+      if (state.activeRoomId && state.rooms[state.activeRoomId]) {
+        renderChatHeader();
+      }
+    }
+
+    async function syncLightweightRoomsAndTask(notifyNew = false) {
+      const u = currentUser();
+      if (!u || !navigator.onLine) return;
+      await flushSyncQueue();
+
+      const [cuRes, tuRes, projRes, schedRes, colRes, botRes] = await Promise.all([
+        fbFetch('chat/users', 'GET'),
+        fbFetch('users', 'GET'),
+        fbFetch('sharedProjects', 'GET'),
+        fbFetch('sharedSchedules', 'GET'),
+        fbFetch('siteColors', 'GET'),
+        fbFetch('chat/botLogs', 'GET')
+      ]);
+
+      if (cuRes.ok) state.chatUsers = Object.values(cuRes.data || {}).filter(x => x && x.id);
+      if (tuRes.ok) state.taskUsers = Object.values(tuRes.data || {}).filter(x => x && x.id);
+      if (colRes.ok && colRes.data) {
+        const cmap = {};
+        Object.values(colRes.data).forEach(c => { if (c && c.name && c.color) cmap[c.name] = c.color; });
+        state.siteColors = cmap;
+      }
+      if (schedRes.ok) state.taskSchedules = Object.values(schedRes.data || {}).filter(x => x && x.id);
+      if (botRes.ok) state.botLogs = botRes.data || {};
+      if (projRes.ok) {
+        const rawP = projRes.data || {};
+        const list = [];
+        Object.keys(rawP).forEach(pid => {
+          const node = rawP[pid];
+          if (!node || !node.meta) return;
+          const tasks = Object.values(node.tasks || {}).filter(t => t && t.id && !t.deleted);
+          list.push({ ...node.meta, tasks });
+        });
+        state.taskProjects = list;
+      }
+
+      await syncRoomsOnly(notifyNew);
+      await syncProjectRoomsFromTask();
+      await pollCallsOnly();
+      updateAdminPendingBadge();
+      renderRoomList();
+    }
+
+    async function fetchRoomLatestMessages(roomId, scrollBottom = true) {
+      if (!roomId) return;
+      if (!roomMessages[roomId]) {
+        const localMsgs = await idbLoadRoomMessages(roomId);
+        roomMessages[roomId] = {};
+        localMsgs.forEach(m => { if (m && m.id) roomMessages[roomId][m.id] = m; });
+        renderChatMessages();
+        if (scrollBottom) scrollChatToBottom();
+      }
+      if (!navigator.onLine) return;
+
+      const [msgRes, reactRes, ackRes, readRes] = await Promise.all([
+        fetchMessagesPageFromCloud(roomId, PAGE_SIZE, null),
+        fbFetch(`chat/reactions/${roomId}`, 'GET'),
+        fbFetch(`chat/acks/${roomId}`, 'GET'),
+        fbFetch(`chat/reads/${roomId}`, 'GET')
+      ]);
+
+      if (reactRes.ok) roomReactions[roomId] = reactRes.data || {};
+      if (ackRes.ok) roomAcks[roomId] = ackRes.data || {};
+      if (readRes.ok) state.reads[roomId] = readRes.data || {};
+
+      if (msgRes.ok) {
+        if (!roomMessages[roomId]) roomMessages[roomId] = {};
+        msgRes.items.forEach(m => { if (m && m.id) roomMessages[roomId][m.id] = m; });
+        if (msgRes.items.length >= PAGE_SIZE) roomHasMore[roomId] = true;
+        else if (roomHasMore[roomId] === undefined) roomHasMore[roomId] = false;
+        await idbPutMessages(msgRes.items);
+      }
+
+      if (state.activeRoomId === roomId) {
+        renderChatHeader();
+        renderChatMessages();
+        if (scrollBottom) scrollChatToBottom();
+        await markRoomAsRead(roomId);
+      }
+    }
+
+    async function fetchOlderMessages(roomId) {
+      if (!roomId || roomLoadingOlder[roomId] || !navigator.onLine) return;
+      const curList = Object.values(roomMessages[roomId] || {}).sort((a, b) => a.id.localeCompare(b.id));
+      if (!curList.length) return;
+      const oldestKey = curList[0].id;
+
+      roomLoadingOlder[roomId] = true;
+      renderChatMessages();
+
+      const box = document.getElementById('chatMessagesEl');
+      const prevHeight = box ? box.scrollHeight : 0;
+
+      const res = await fetchMessagesPageFromCloud(roomId, PAGE_SIZE, oldestKey);
+      roomLoadingOlder[roomId] = false;
+
+      if (res.ok) {
+        const added = res.items.filter(m => m && m.id && m.id !== oldestKey);
+        added.forEach(m => { roomMessages[roomId][m.id] = m; });
+        await idbPutMessages(added);
+        roomHasMore[roomId] = added.length >= PAGE_SIZE;
+        if (!added.length) showToast('これより古いメッセージはありません。');
+      }
+
+      renderChatMessages();
+      if (box) box.scrollTop = Math.max(0, box.scrollHeight - prevHeight);
+    }
+
+    async function fetchMessagesPageFromCloud(roomId, limit, beforeKey) {
+      let query = `orderBy=%22$key%22&limitToLast=${beforeKey ? limit + 1 : limit}`;
+      if (beforeKey) query += `&endAt=%22${encodeURIComponent(beforeKey)}%22`;
+
+      const res = await fbFetch(`chat/messages/${roomId}`, 'GET', null, query);
+      if (res.ok) {
+        const items = Object.values(res.data || {}).filter(m => m && m.id && m.id !== beforeKey);
+        return { ok: true, items };
+      }
+
+      const sh = await fbFetch(`chat/messages/${roomId}`, 'GET', null, 'shallow=true');
+      if (!sh.ok || !sh.data) return { ok: false, items: [] };
+      let keys = Object.keys(sh.data).sort();
+      if (beforeKey) keys = keys.filter(k => k < beforeKey);
+      const slice = keys.slice(-limit);
+      const fetched = await Promise.all(slice.map(k => fbFetch(`chat/messages/${roomId}/${k}`, 'GET')));
+      const items = fetched.map(r => r.data).filter(m => m && m.id);
+      return { ok: true, items };
+    }
+
+    function watchActiveRoomSSE(roomId) {
+      if (sseActiveRoom) { try { sseActiveRoom.close(); } catch (e) {} sseActiveRoom = null; }
+      if (!roomId || !navigator.onLine) return;
+      try {
+        sseActiveRoom = new EventSource(dbUrl(`chat/rooms/${roomId}`));
+        sseActiveRoom.addEventListener('put', () => {
+          if (state.activeRoomId === roomId) fetchRoomLatestMessages(roomId, false);
+        });
+        sseActiveRoom.addEventListener('patch', () => {
+          if (state.activeRoomId === roomId) fetchRoomLatestMessages(roomId, false);
+        });
+      } catch (e) {}
+    }
+
+    function startLightweightWatchers() {
+      stopLightweightWatchers();
+      if (!navigator.onLine) return;
+      try {
+        sseRooms = new EventSource(dbUrl('chat/rooms'));
+        sseRooms.addEventListener('put', () => syncRoomsOnly(true));
+        sseRooms.addEventListener('patch', () => syncRoomsOnly(true));
+      } catch (e) {}
+      try {
+        sseCalls = new EventSource(dbUrl('chat/calls'));
+        sseCalls.addEventListener('put', () => pollCallsOnly());
+        sseCalls.addEventListener('patch', () => pollCallsOnly());
+      } catch (e) {}
+
+      taskPollTimer = setInterval(() => {
+        if (navigator.onLine && currentUser()) {
+          syncLightweightRoomsAndTask(true).then(() => runTaskAlertCheck(false));
+        }
+      }, 180000);
+    }
+
+    function stopLightweightWatchers() {
+      if (sseRooms) { try { sseRooms.close(); } catch (e) {} sseRooms = null; }
+      if (sseActiveRoom) { try { sseActiveRoom.close(); } catch (e) {} sseActiveRoom = null; }
+      if (sseCalls) { try { sseCalls.close(); } catch (e) {} sseCalls = null; }
+      if (taskPollTimer) { clearInterval(taskPollTimer); taskPollTimer = null; }
+    }
+
+    async function manualFullSync() {
+      if (!navigator.onLine) { showToast('現在オフラインです。電波復帰後に自動同期されます。', true); return; }
+      await syncLightweightRoomsAndTask(false);
+      if (state.activeRoomId) await fetchRoomLatestMessages(state.activeRoomId, false);
+      showToast('🔄 最新状態へ同期しました。');
+    }
+
+    function mapTaskMembersToChatIds(taskMemberIds) {
+      const set = new Set();
+      (taskMemberIds || []).forEach(tid => {
+        const matched = state.chatUsers.find(cu => cu.status === 'approved' && (cu.taskUserId === tid || cu.id === tid));
+        if (matched) set.add(matched.id);
+      });
+      state.chatUsers.filter(cu => cu.role === 'admin' && cu.status === 'approved').forEach(a => set.add(a.id));
+      return Array.from(set);
+    }
+
+    async function syncProjectRoomsFromTask() {
+      const u = currentUser();
+      if (!u) return;
+      for (const proj of state.taskProjects) {
+        if (proj.archived) continue;
+        const rid = 'room_proj_' + proj.id;
+        const existing = state.rooms[rid];
+        const linkedMembers = mapTaskMembersToChatIds(proj.sharedMembers || []);
+        const siteCol = state.siteColors[proj.name] || '#3B82F6';
+
+        if (!existing) {
+          if (!isAdmin() && !linkedMembers.includes(u.id)) continue;
+          const now = Date.now();
+          const newRoom = {
+            id: rid, type: 'project', projectId: proj.id, siteName: proj.name,
+            name: proj.name, color: siteCol, members: linkedMembers,
+            createdById: proj.ownerId || u.id, createdByName: 'HIROタスク連動',
+            createdAt: now, updatedAt: proj.updatedAt || now,
+            msgSeq: 0, lastMsgText: '🏗️ HIROタスクと自動連動しました', lastMsgAt: now, lastMsgBy: 'システム'
+          };
+          state.rooms[rid] = newRoom;
+          await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', newRoom);
+        } else {
+          const mergedMembers = Array.from(new Set([...(existing.members || []), ...linkedMembers]));
+          const changed = existing.name !== proj.name || existing.color !== siteCol || mergedMembers.length !== (existing.members || []).length;
+          if (changed && isAdmin()) {
+            existing.name = proj.name;
+            existing.siteName = proj.name;
+            existing.color = siteCol;
+            existing.members = mergedMembers;
+            await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', existing);
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. 🤖 HIROタスク DEADLINE ALERT BOT (DUPLICATE-SAFE)
+       ========================================================================= */
+    function offsetYMD(days = 0) {
+      const d = new Date(); d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function evalTaskAlert(t) {
+      if (t.completed) return null;
+      const alertDays = Number(state.settings?.alertDays || 3);
+      if (t.dueDate) {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const due = new Date(t.dueDate + 'T00:00:00'); due.setHours(0, 0, 0, 0);
+        const diff = Math.round((due - today) / 86400000);
+        if (diff < 0) return { level: 'red', label: `🚨 期限超過（${Math.abs(diff)}日遅れ）`, diff };
+        if (diff === 0) return { level: 'orange', label: '🔥 本日が期限です！', diff: 0 };
+        if (diff <= alertDays) return { level: 'gold', label: `⚠️ 期限間近（あと${diff}日）`, diff };
+      }
+      if (t.createdAt) {
+        const stag = Math.floor((Date.now() - t.createdAt) / 86400000);
+        if (stag >= 7) return { level: 'gold', label: `⏳ 滞留アラート（${stag}日経過）`, diff: 99 };
+      }
+      return null;
+    }
+
+    async function runTaskAlertCheck(manual = false) {
+      const u = currentUser();
+      if (!u) return;
+      if (manual && navigator.onLine) await syncLightweightRoomsAndTask(false);
+
+      const todayKey = offsetYMD(0).replace(/-/g, '');
+      let postedCount = 0;
+
+      for (const proj of state.taskProjects) {
+        if (proj.archived) continue;
+        const rid = 'room_proj_' + proj.id;
+        const room = state.rooms[rid];
+        if (!room || !canViewRoom(room, u)) continue;
+
+        for (const t of (proj.tasks || [])) {
+          const ev = evalTaskAlert(t);
+          if (!ev) continue;
+          const botKey = safeKey(`${todayKey}_${proj.id}_${t.id}_${ev.level}`);
+          if (state.botLogs && state.botLogs[botKey]) continue;
+
+          if (navigator.onLine) {
+            const chk = await fbFetch(`chat/botLogs/${botKey}`, 'GET');
+            if (chk.ok && chk.data) { state.botLogs[botKey] = chk.data; continue; }
+          }
+
+          const now = Date.now();
+          const mid = makeOrderedMsgId(now, 'bot');
+          const msg = {
+            id: mid, roomId: rid, type: 'bot',
+            text: `${ev.label}\nタスク：${t.title}`,
+            taskRef: {
+              projectId: proj.id, taskId: t.id, title: t.title, dueDate: t.dueDate || '未設定',
+              level: ev.level, levelLabel: ev.label, phase: t.phase || '-',
+              assignee: t.assignee || '未設定', ball: t.ball || '自社',
+              kyTags: t.kyTags || [], completed: false
+            },
+            senderId: 'bot_hirotasuku', senderName: '🤖 HIROタスクBot',
+            createdAt: now, deleted: false
+          };
+
+          const logObj = { at: now, roomId: rid, taskId: t.id };
+          state.botLogs[botKey] = logObj;
+          if (!roomMessages[rid]) roomMessages[rid] = {};
+          roomMessages[rid][mid] = msg;
+          await idbPutMessages([msg]);
+
+          room.msgSeq = (room.msgSeq || 0) + 1;
+          room.lastMsgText = `🤖 ${ev.label} ${t.title}`;
+          room.lastMsgAt = now;
+          room.lastMsgBy = 'HIROタスクBot';
+          room.lastMsgById = 'bot_hirotasuku';
+          room.lastMsgUrgent = true;
+
+          await enqueueOrSend(`chat/botLogs/${botKey}`, 'PUT', logObj);
+          await enqueueOrSend(`chat/messages/${rid}/${mid}`, 'PUT', msg);
+          await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', room);
+          postedCount++;
+        }
+      }
+
+      if (postedCount > 0) {
+        await saveCoreState();
+        playTone('bot');
+        showToast(`🤖 期限間近・超過タスク ${postedCount}件を各工事グループへ通知しました！`, true);
+        renderRoomList();
+        if (state.activeRoomId) renderChatMessages();
+      } else if (manual) {
+        showToast('✅ 新しい期限間近アラートはありません。');
+      }
+    }
+
+    async function completeTaskFromBot(roomId, msgId) {
+      const u = currentUser();
+      const msg = roomMessages[roomId]?.[msgId];
+      if (!msg || !msg.taskRef) return;
+      const { projectId, taskId } = msg.taskRef;
+      const proj = state.taskProjects.find(p => p.id === projectId);
+      const task = proj?.tasks?.find(t => t.id === taskId);
+      const now = Date.now();
+
+      if (task) {
+        task.completed = true;
+        task.completedAt = now;
+        task.completedById = u.taskUserId || u.id;
+        task.completedByName = u.name;
+        task.updatedAt = now;
+        task.updatedById = u.taskUserId || u.id;
+        task.updatedByName = u.name;
+        await enqueueOrSend(`sharedProjects/${projectId}/tasks/${taskId}`, 'PUT', task);
+      }
+      msg.taskRef.completed = true;
+      msg.taskRef.completedByName = u.name;
+      await idbPutMessages([msg]);
+      await enqueueOrSend(`chat/messages/${roomId}/${msgId}`, 'PUT', msg);
+      await postSystemMessage(roomId, `✅ ${u.name}さんがタスク「${msg.taskRef.title}」を完了しました（HIROタスク反映済）`);
+      renderChatMessages();
+      showToast('✅ HIROタスクを完了に更新しました！');
+    }
+
+    /* =========================================================================
+       8. ROOM LIST, SELECTION, GROUP CREATION & EASY MEMBER MANAGEMENT
+       ========================================================================= */
+    function canViewRoom(room, user = currentUser()) {
+      if (!room || !user) return false;
+      if (room.type === 'family') {
+        if (!isFamilyUser(user)) return false;
+        return user.role === 'admin' || (room.members || []).includes(user.id);
+      }
+      if (user.role === 'admin') {
+        if (room.type === 'dm') return (room.members || []).includes(user.id);
+        return true;
+      }
+      return Array.isArray(room.members) && room.members.includes(user.id);
+    }
+
+    function getRoomDisplayName(room) {
+      if (room.type === 'dm') {
+        const me = currentUser();
+        const otherId = (room.members || []).find(id => id !== me?.id) || me?.id;
+        const other = state.chatUsers.find(u => u.id === otherId);
+        return other ? other.name : (room.name || '個人トーク');
+      }
+      return room.name || '無題ルーム';
+    }
+
+    function countUnreadInRoom(room) {
+      const u = currentUser();
+      if (!u || !room) return 0;
+      const myRead = state.reads?.[room.id]?.[u.id];
+      if (typeof room.msgSeq === 'number' && room.msgSeq > 0) {
+        const readSeq = myRead?.lastReadSeq || 0;
+        if (room.lastMsgById === u.id && readSeq >= room.msgSeq - 1) return 0;
+        return Math.max(0, room.msgSeq - readSeq);
+      }
+      const lastReadAt = myRead?.lastReadAt || 0;
+      if ((room.lastMsgAt || 0) > lastReadAt && room.lastMsgById !== u.id) return 1;
+      return 0;
+    }
+
+    function setRoomFilter(f) { state.roomFilter = f; renderRoomList(); }
+
+    function renderRoomList() {
+      const u = currentUser();
+      if (!u) return;
+
+      const tabs = [
+        { id: 'all', label: 'すべて' },
+        { id: 'project', label: '🏗️ 工事' },
+        { id: 'group', label: '👥 グループ' },
+        { id: 'dm', label: '👤 個人' }
+      ];
+      if (isFamilyUser(u)) tabs.push({ id: 'family', label: '🏠 家族' });
+      document.getElementById('roomFilterTabs').innerHTML = tabs.map(t =>
+        `<button type="button" class="filter-pill ${state.roomFilter === t.id ? 'active' : ''}" onclick="setRoomFilter('${t.id}')">${t.label}</button>`
+      ).join('');
+
+      const kw = (document.getElementById('roomSearchInput')?.value || '').trim().toLowerCase();
+      const visible = Object.values(state.rooms || {})
+        .filter(r => canViewRoom(r, u))
+        .filter(r => state.roomFilter === 'all' || r.type === state.roomFilter)
+        .filter(r => !kw || getRoomDisplayName(r).toLowerCase().includes(kw) || (r.lastMsgText || '').toLowerCase().includes(kw))
+        .sort((a, b) => (b.lastMsgAt || b.updatedAt || 0) - (a.lastMsgAt || a.updatedAt || 0));
+
+      const el = document.getElementById('roomListEl');
+      if (!visible.length) {
+        el.innerHTML = '<div style="padding:26px 12px; text-align:center; color:var(--text-muted); font-size:0.84rem;">表示できるトークがありません。<br/>上の「＋ グループ」や「👤 個人トーク」から始められます。</div>';
+        return;
+      }
+
+      el.innerHTML = visible.map(r => {
+        const unread = countUnreadInRoom(r);
+        const name = getRoomDisplayName(r);
+        const icon = r.type === 'project' ? '🏗️' : r.type === 'family' ? '🏠' : r.type === 'dm' ? '👤' : '👥';
+        const mCnt = (r.members || []).length;
+        const dot = r.type === 'project' ? `<span class="site-dot" style="background:${r.color || '#3B82F6'};"></span>` : '';
+        return `
+          <div class="room-item ${state.activeRoomId === r.id ? 'active' : ''} ${unread > 0 ? 'has-unread' : ''}" onclick="openRoom('${r.id}')">
+            <div class="room-avatar">${icon}${dot}</div>
+            <div class="room-body">
+              <div class="room-top">
+                <div class="room-name">${esc(name)} ${r.type !== 'dm' ? `<span style="font-size:0.72rem; color:var(--gold-400);">(${mCnt})</span>` : ''}</div>
+                <div class="room-time">${fmtShortTime(r.lastMsgAt || r.updatedAt)}</div>
+              </div>
+              <div class="room-bottom">
+                <div class="room-last">${esc(r.lastMsgText || 'メッセージはまだありません')}</div>
+                ${unread > 0 ? `<span class="pill-cnt">${unread > 99 ? '99+' : unread}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openRoom(rid) {
+      state.activeRoomId = rid;
+      document.getElementById('appShell').classList.add('chat-open');
+      document.getElementById('chatEmptyState').classList.add('hidden');
+      document.getElementById('chatActiveWrap').classList.remove('hidden');
+      clearReplyTarget();
+      document.getElementById('stampDrawer').classList.add('hidden');
+      renderChatHeader();
+      renderRoomList();
+      watchActiveRoomSSE(rid);
+      await fetchRoomLatestMessages(rid, true);
+    }
+
+    function closeActiveRoomMobile() {
+      document.getElementById('appShell').classList.remove('chat-open');
+      renderRoomList();
+    }
+
+    async function markRoomAsRead(rid) {
+      const u = currentUser();
+      const room = state.rooms[rid];
+      if (!u || !room) return;
+      const now = Date.now();
+      const readObj = { lastReadAt: now, lastReadSeq: room.msgSeq || 0, updatedAt: now };
+      if (!state.reads[rid]) state.reads[rid] = {};
+      state.reads[rid][u.id] = readObj;
+      renderRoomList();
+      await enqueueOrSend(`chat/reads/${rid}/${u.id}`, 'PUT', readObj);
+    }
+
+    /* --- Create Group --- */
+    function openCreateGroupModal() {
+      document.getElementById('newGroupName').value = '';
+      document.getElementById('newGroupMemberSearch').value = '';
+      document.getElementById('newGroupTypeWrap').classList.toggle('hidden', !isFamilyUser());
+      setNewGroupType('group');
+      document.getElementById('createGroupModal').classList.remove('hidden');
+    }
+    function setNewGroupType(t) {
+      newGroupType = t;
+      document.getElementById('grpTypeWork').classList.toggle('active', t === 'group');
+      document.getElementById('grpTypeFamily').classList.toggle('active', t === 'family');
+      renderCreateGroupMembers();
+    }
+    function getSelectableUsersForGroupType(type) {
+      const me = currentUser();
+      return state.chatUsers.filter(u => {
+        if (u.status !== 'approved' || u.id === me?.id) return false;
+        if (type === 'family') return u.role === 'admin' || u.groupTag === 'family';
+        if (!isFamilyUser(me) && u.groupTag === 'family') return false;
+        return true;
+      });
+    }
+    function renderCreateGroupMembers() {
+      const kw = (document.getElementById('newGroupMemberSearch').value || '').trim().toLowerCase();
+      const list = getSelectableUsersForGroupType(newGroupType)
+        .filter(u => !kw || u.name.toLowerCase().includes(kw) || (u.company || '').toLowerCase().includes(kw));
+      const box = document.getElementById('newGroupMembersList');
+      if (!list.length) {
+        box.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); padding:10px; text-align:center;">選択できる承認済みメンバーがまだいません。</div>';
+        return;
+      }
+      box.innerHTML = list.map(u => {
+        const tag = GROUP_TAGS[u.groupTag || 'staff'] || GROUP_TAGS.staff;
+        return `
+          <label class="member-card" onclick="this.classList.toggle('selected', this.querySelector('input').checked)">
+            <input type="checkbox" class="new-grp-chk" value="${u.id}" />
+            <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:900; font-size:0.88rem;">${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+    function toggleAllCreateGroupMembers(chk) {
+      document.querySelectorAll('.new-grp-chk').forEach(el => {
+        el.checked = chk;
+        el.closest('.member-card')?.classList.toggle('selected', chk);
+      });
+    }
+    async function submitCreateGroup() {
+      const name = document.getElementById('newGroupName').value.trim();
+      if (!name) { showToast('グループ名を入力してください。', true); return; }
+      const u = currentUser();
+      const picked = Array.from(document.querySelectorAll('.new-grp-chk:checked')).map(el => el.value);
+      const members = Array.from(new Set([u.id, ...picked]));
+      const now = Date.now();
+      const rid = 'room_grp_' + now + '_' + Math.random().toString(36).slice(2, 5);
+      const room = {
+        id: rid, type: newGroupType, name, members,
+        createdById: u.id, createdByName: u.name, createdAt: now, updatedAt: now,
+        msgSeq: 0, lastMsgText: `${u.name}さんがグループを作成しました`, lastMsgAt: now, lastMsgBy: 'システム', lastMsgById: u.id
+      };
+      state.rooms[rid] = room;
+      await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', room);
+      await postSystemMessage(rid, `👥 ${u.name}さんが「${name}」を作成しました（${members.length}名）`);
+      await saveCoreState();
+      closeModal('createGroupModal');
+      openRoom(rid);
+      showToast(`グループ「${name}」を作成しました！`);
+    }
+
+    /* --- DM Picker --- */
+    function openDmPickerModal() {
+      document.getElementById('dmSearchInput').value = '';
+      renderDmPickerList();
+      document.getElementById('dmPickerModal').classList.remove('hidden');
+    }
+    function renderDmPickerList() {
+      const me = currentUser();
+      const kw = (document.getElementById('dmSearchInput').value || '').trim().toLowerCase();
+      const list = state.chatUsers.filter(u => {
+        if (u.status !== 'approved' || u.id === me?.id) return false;
+        if (!isFamilyUser(me) && u.groupTag === 'family') return false;
+        return !kw || u.name.toLowerCase().includes(kw) || (u.company || '').toLowerCase().includes(kw);
+      });
+      document.getElementById('dmPickerList').innerHTML = !list.length
+        ? '<div style="text-align:center; color:var(--text-muted); padding:16px;">該当する承認済みメンバーがいません。</div>'
+        : list.map(u => {
+          const tag = GROUP_TAGS[u.groupTag || 'staff'] || GROUP_TAGS.staff;
+          return `
+            <div class="member-card" onclick="startOrOpenDM('${u.id}')">
+              <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:900;">${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${esc(u.company || '-')}</div>
+              </div>
+              <span class="btn btn-gold btn-xs">トーク</span>
+            </div>
+          `;
+        }).join('');
+    }
+    async function startOrOpenDM(targetUid) {
+      const me = currentUser();
+      const target = state.chatUsers.find(u => u.id === targetUid);
+      if (!me || !target) return;
+      const pair = [me.id, targetUid].sort();
+      const rid = 'room_dm_' + pair[0] + '_' + pair[1];
+      if (!state.rooms[rid]) {
+        const now = Date.now();
+        const room = {
+          id: rid, type: 'dm', name: `${me.name} & ${target.name}`, members: pair,
+          createdById: me.id, createdByName: me.name, createdAt: now, updatedAt: now,
+          msgSeq: 0, lastMsgText: '個人トークを開始しました', lastMsgAt: now, lastMsgBy: 'システム', lastMsgById: me.id
+        };
+        state.rooms[rid] = room;
+        await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', room);
+        await saveCoreState();
+      }
+      closeModal('dmPickerModal');
+      openRoom(rid);
+    }
+
+    /* --- Easy Member Add Inside Room --- */
+    function openRoomMembersModal() {
+      const room = state.rooms[state.activeRoomId];
+      if (!room) return;
+      document.getElementById('roomMembersModalTitle').textContent = `👥 ${getRoomDisplayName(room)} のメンバー`;
+      document.getElementById('addMemberSearch').value = '';
+      document.getElementById('addMemberSection').classList.toggle('hidden', room.type === 'dm');
+      document.getElementById('syncToTaskToggleWrap').classList.toggle('hidden', !(room.type === 'project' && isAdmin()));
+      document.getElementById('adminRoomDangerWrap').classList.toggle('hidden', !(isAdmin() && room.type !== 'project'));
+      renderCurrentRoomMembers();
+      renderAddableMembers();
+      document.getElementById('roomMembersModal').classList.remove('hidden');
+    }
+    function renderCurrentRoomMembers() {
+      const room = state.rooms[state.activeRoomId];
+      if (!room) return;
+      const list = (room.members || []).map(id => state.chatUsers.find(u => u.id === id)).filter(Boolean);
+      document.getElementById('currentRoomMembersList').innerHTML = list.map(u => {
+        const tag = GROUP_TAGS[u.groupTag || 'staff'] || GROUP_TAGS.staff;
+        const canKick = isAdmin() && room.type !== 'dm' && u.role !== 'admin';
+        return `
+          <div class="member-card" style="cursor:default;">
+            <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:900; font-size:0.86rem;">${u.role === 'admin' ? '👑 ' : ''}${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')}</div>
+            </div>
+            ${canKick ? `<button type="button" class="btn btn-danger btn-xs" onclick="removeMemberFromRoom('${u.id}')">外す</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+    function renderAddableMembers() {
+      const room = state.rooms[state.activeRoomId];
+      if (!room || room.type === 'dm') return;
+      const curSet = new Set(room.members || []);
+      const kw = (document.getElementById('addMemberSearch').value || '').trim().toLowerCase();
+      const candidates = getSelectableUsersForGroupType(room.type === 'family' ? 'family' : 'group')
+        .filter(u => !curSet.has(u.id))
+        .filter(u => !kw || u.name.toLowerCase().includes(kw) || (u.company || '').toLowerCase().includes(kw));
+
+      document.getElementById('addableMembersList').innerHTML = !candidates.length
+        ? '<div style="font-size:0.8rem; color:var(--text-muted); padding:10px; text-align:center;">追加できる未参加メンバーはいません（全員参加済みです）。</div>'
+        : candidates.map(u => {
+          const tag = GROUP_TAGS[u.groupTag || 'staff'] || GROUP_TAGS.staff;
+          return `
+            <label class="member-card" onclick="this.classList.toggle('selected', this.querySelector('input').checked)">
+              <input type="checkbox" class="add-room-mem-chk" value="${u.id}" />
+              <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:900; font-size:0.86rem;">${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+    }
+    async function submitAddMembersToRoom() {
+      const room = state.rooms[state.activeRoomId];
+      if (!room) return;
+      const picked = Array.from(document.querySelectorAll('.add-room-mem-chk:checked')).map(el => el.value);
+      if (!picked.length) { showToast('追加するメンバーにチェックを入れてください。', true); return; }
+
+      room.members = Array.from(new Set([...(room.members || []), ...picked]));
+      room.updatedAt = Date.now();
+      await enqueueOrSend(`chat/rooms/${room.id}`, 'PUT', room);
+
+      if (room.type === 'project' && isAdmin() && document.getElementById('chkSyncMemberToTask').checked) {
+        const proj = state.taskProjects.find(p => p.id === room.projectId);
+        if (proj) {
+          const addTaskIds = picked.map(cid => state.chatUsers.find(x => x.id === cid)?.taskUserId || cid);
+          proj.sharedMembers = Array.from(new Set([...(proj.sharedMembers || []), ...addTaskIds]));
+          proj.updatedAt = Date.now();
+          const { tasks, ...meta } = proj;
+          await enqueueOrSend(`sharedProjects/${proj.id}/meta`, 'PUT', meta);
+        }
+      }
+
+      const addedNames = picked.map(id => state.chatUsers.find(u => u.id === id)?.name).filter(Boolean).join('・');
+      await postSystemMessage(room.id, `➕ ${currentUser().name}さんが ${addedNames} さんをグループに追加しました`);
+      await saveCoreState();
+      renderCurrentRoomMembers(); renderAddableMembers(); renderChatHeader(); renderRoomList();
+      showToast(`✅ ${addedNames} さんを追加しました！`);
+    }
+    async function removeMemberFromRoom(uid) {
+      if (!isAdmin()) return;
+      const room = state.rooms[state.activeRoomId];
+      if (!room) return;
+      const target = state.chatUsers.find(u => u.id === uid);
+      room.members = (room.members || []).filter(id => id !== uid);
+      room.updatedAt = Date.now();
+      await enqueueOrSend(`chat/rooms/${room.id}`, 'PUT', room);
+      await postSystemMessage(room.id, `➖ ${target?.name || 'メンバー'}さんがグループから外れました`);
+      await saveCoreState();
+      renderCurrentRoomMembers(); renderAddableMembers(); renderChatHeader();
+    }
+    async function deleteActiveRoom() {
+      if (!isAdmin()) { showToast('削除は社長のみ実行できます。', true); return; }
+      const rid = state.activeRoomId;
+      if (!rid || !confirm('このトークルームと履歴を削除しますか？')) return;
+      delete state.rooms[rid];
+      delete roomMessages[rid];
+      state.activeRoomId = null;
+      await enqueueOrSend(`chat/rooms/${rid}`, 'DELETE', null);
+      await enqueueOrSend(`chat/messages/${rid}`, 'DELETE', null);
+      await saveCoreState();
+      closeModal('roomMembersModal');
+      closeActiveRoomMobile();
+      document.getElementById('chatActiveWrap').classList.add('hidden');
+      document.getElementById('chatEmptyState').classList.remove('hidden');
+      renderRoomList();
+      showToast('🗑 トークルームを削除しました。');
+    }
+
+    /* =========================================================================
+       9. CHAT RENDERING, LAZY MEDIA HYDRATION & SEPARATED MEDIA UPLOAD
+       ========================================================================= */
+    function renderChatHeader() {
+      const room = state.rooms[state.activeRoomId];
+      if (!room) return;
+      document.getElementById('chatRoomTitle').textContent = getRoomDisplayName(room);
+      const mCnt = (room.members || []).length;
+      const sub = room.type === 'project' ? `🏗️ HIROタスク連動工事 ／ 👥 ${mCnt}名`
+        : room.type === 'family' ? `🏠 家族専用ルーム ／ 👥 ${mCnt}名`
+        : room.type === 'dm' ? '👤 1対1 個人トーク'
+        : `👥 グループ ／ ${mCnt}名`;
+      document.getElementById('chatRoomSub').textContent = sub;
+      document.getElementById('btnRoomMembers').classList.toggle('hidden', room.type === 'dm');
+      document.getElementById('btnCameraLaunch').classList.toggle('hidden', room.type !== 'project');
+
+      const schedBanner = document.getElementById('todayScheduleBanner');
+      if (room.type === 'project') {
+        const today = offsetYMD(0);
+        const todays = (state.taskSchedules || []).filter(ev => ev.siteName === room.siteName && schedOccursOnDate(ev, today));
+        if (todays.length) {
+          schedBanner.classList.remove('hidden');
+          schedBanner.innerHTML = `<span>📅 本日の予定：${esc(todays.map(x => (x.allDay ? '[終日]' : `[${x.startTime || ''}]`) + x.content).join(' ／ '))}</span>`;
+        } else schedBanner.classList.add('hidden');
+      } else schedBanner.classList.add('hidden');
+
+      const pinBanner = document.getElementById('pinnedMsgBanner');
+      const pinMsg = room.pinnedMsgId ? roomMessages[room.id]?.[room.pinnedMsgId] : null;
+      if (pinMsg && !pinMsg.deleted) {
+        pinBanner.classList.remove('hidden');
+        pinBanner.innerHTML = `<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📌 ${esc(pinMsg.senderName)}: ${esc((pinMsg.text || pinMsg.fileName || '添付').slice(0, 50))}</span><button type="button" class="btn btn-ghost btn-xs" onclick="event.stopPropagation(); unpinRoomMessage()">解除</button>`;
+      } else pinBanner.classList.add('hidden');
+    }
+
+    function schedOccursOnDate(ev, ymd) {
+      if (!ev || !ev.startDate) return false;
+      if (Array.isArray(ev.excludedDates) && ev.excludedDates.includes(ymd)) return false;
+      const rec = ev.recurrence || 'none';
+      if (rec === 'none') return ymd >= ev.startDate && ymd <= (ev.endDate || ev.startDate);
+      if (ymd < ev.startDate) return false;
+      if (ev.recurrenceEndDate && ymd > ev.recurrenceEndDate) return false;
+      const s = new Date(ev.startDate + 'T00:00:00'), t = new Date(ymd + 'T00:00:00');
+      if (rec === 'weekly') return s.getDay() === t.getDay();
+      if (rec === 'monthly') {
+        const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+        return t.getDate() === Math.min(s.getDate(), last);
+      }
+      return false;
+    }
+
+    function getReadInfoForMsg(room, msg) {
+      const others = (room.members || []).filter(id => id !== msg.senderId);
+      const roomReads = state.reads?.[room.id] || {};
+      const readIds = [], unreadIds = [];
+      others.forEach(uid => {
+        const lr = roomReads[uid]?.lastReadAt || 0;
+        if (lr >= (msg.createdAt || 0)) readIds.push(uid);
+        else unreadIds.push(uid);
+      });
+      return { readIds, unreadIds };
+    }
+
+    function renderChatMessages() {
+      const room = state.rooms[state.activeRoomId];
+      const box = document.getElementById('chatMessagesEl');
+      if (!room) { box.innerHTML = ''; return; }
+      const me = currentUser();
+      const msgs = Object.values(roomMessages[room.id] || {})
+        .filter(m => m && !m.deleted)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      let html = '';
+      if (roomHasMore[room.id]) {
+        html += `
+          <div class="load-more-wrap">
+            <button type="button" class="btn btn-navy btn-xs" onclick="fetchOlderMessages('${room.id}')">
+              ${roomLoadingOlder[room.id] ? '⏳ 読み込み中...' : '⬆ 過去のメッセージをさらに30件読み込む'}
+            </button>
+          </div>
+        `;
+      }
+
+      let lastDateStr = '';
+      msgs.forEach(m => {
+        const dStr = fmtYMD(m.createdAt);
+        if (dStr !== lastDateStr) { html += `<div class="date-divider">${esc(dStr)}</div>`; lastDateStr = dStr; }
+        if (m.type === 'system') { html += `<div class="sys-msg">${esc(m.text)}</div>`; return; }
+
+        const isMine = m.senderId === me.id;
+        const { readIds } = getReadInfoForMsg(room, m);
+        const reacts = Object.values(roomReactions[room.id]?.[m.id] || {});
+        const reactCounts = {};
+        reacts.forEach(r => { reactCounts[r.label] = (reactCounts[r.label] || 0) + 1; });
+
+        const acksMap = roomAcks[room.id]?.[m.id] || {};
+        const ackedMe = Boolean(acksMap[me.id]);
+        const totalTargets = Math.max(1, (room.members || []).filter(id => id !== m.senderId).length);
+        const ackCnt = Object.keys(acksMap).length;
+
+        let bubbleCls = 'msg-bubble';
+        if (m.urgent) bubbleCls += ' urgent';
+        if (m.type === 'stamp') bubbleCls += ' stamp-bubble';
+        if (m.type === 'bot') {
+          bubbleCls += ' bot-card';
+          if (m.taskRef?.level === 'red') bubbleCls += ' bot-red';
+          else if (m.taskRef?.level === 'orange') bubbleCls += ' bot-orange';
+        }
+
+        let inner = '';
+        if (m.replyTo) {
+          inner += `<div class="msg-reply-box"><strong>↩ ${esc(m.replyTo.senderName)}</strong><br/>${esc(m.replyTo.preview)}</div>`;
+        }
+        if (m.urgent) {
+          inner += `<div style="margin-bottom:4px;"><span class="badge badge-danger">🚨 緊急・安全連絡</span></div>`;
+        }
+
+        if (m.type === 'stamp') {
+          const st = FIELD_STAMPS.find(s => s.code === m.stampCode) || { emoji: '👍', label: m.text || '了解' };
+          inner += `<div class="stamp-card"><div class="stamp-emoji">${st.emoji}</div><div class="stamp-label">${esc(st.label)}</div></div>`;
+        } else if (m.type === 'image') {
+          const cachedSrc = m.imageData || (m.mediaId && memMediaCache.get(m.mediaId)) || '';
+          if (cachedSrc) {
+            inner += `<div class="msg-img-wrap" onclick="openImagePreviewByMsg('${m.id}')"><img src="${cachedSrc}" class="msg-img" alt="写真" /></div>`;
+          } else {
+            inner += `<div class="msg-img-wrap lazy-media" data-media-id="${esc(m.mediaId || '')}" data-msg-id="${esc(m.id)}" onclick="openImagePreviewByMsg('${m.id}')"><span class="media-loading-lbl">📷 写真を読み込み中...</span></div>`;
+          }
+          if (m.text) inner += `<div style="margin-top:6px;">${esc(m.text)}</div>`;
+        } else if (m.type === 'file') {
+          inner += `
+            <div class="file-card">
+              <span style="font-size:1.5rem;">📎</span>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:900; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(m.fileName)}</div>
+                <div style="font-size:0.7rem; opacity:0.75;">${fmtBytes(m.fileSize)}</div>
+              </div>
+              <button type="button" class="btn btn-navy btn-xs" onclick="downloadFileByMsg('${room.id}','${m.id}')">⬇ 保存</button>
+            </div>
+          `;
+        } else if (m.type === 'bot' && m.taskRef) {
+          const tr = m.taskRef;
+          const lvlCls = tr.level === 'red' ? 'badge-danger' : tr.level === 'orange' ? 'badge-orange' : 'badge-warn';
+          inner += `
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">
+              <span class="badge ${lvlCls}">${esc(tr.levelLabel || '期限アラート')}</span>
+              <span class="badge badge-navy">${esc(tr.phase)}</span>
+            </div>
+            <div style="font-size:0.96rem; font-weight:900; margin-bottom:5px;">${esc(tr.title)}</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); line-height:1.6;">
+              📅 期限：${esc(tr.dueDate)} ／ 👷 担当：${esc(tr.assignee)}<br/>
+              ⚾ ボール：${esc(tr.ball)}
+              ${(tr.kyTags && tr.kyTags.length) ? `<br/>⚠️ KY：${esc(tr.kyTags.join('・'))}` : ''}
+            </div>
+            <div style="margin-top:8px;">
+              ${tr.completed
+                ? `<span class="badge badge-ok">✅ 完了済（${esc(tr.completedByName || '')}）</span>`
+                : `<button type="button" class="btn btn-gold btn-sm" style="width:100%;" onclick="completeTaskFromBot('${room.id}','${m.id}')">✅ このタスクを完了にする</button>`
+              }
+            </div>
+          `;
+        } else {
+          inner += esc(m.text);
+        }
+
+        if (m.mustRead) {
+          inner += `
+            <div class="ack-box">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <span style="font-size:0.72rem; font-weight:900;">✅ 必読確認：${ackCnt} / ${totalTargets}名</span>
+                <button type="button" class="btn btn-navy btn-xs" onclick="openAcksModal('${room.id}','${m.id}')">状況</button>
+              </div>
+              ${!isMine ? (
+                ackedMe
+                  ? `<span class="badge badge-ok">✅ 確認済みです</span>`
+                  : `<button type="button" class="btn btn-gold btn-xs" onclick="confirmMustRead('${room.id}','${m.id}')">✅ 確認しました</button>`
+              ) : ''}
+            </div>
+          `;
+        }
+
+        const reactHtml = Object.entries(reactCounts).map(([lbl, c]) => `<span class="react-pill">${esc(lbl)} ${c}</span>`).join('');
+
+        html += `
+          <div id="msg_${m.id}" class="msg-row ${isMine ? 'mine' : ''}">
+            <div class="msg-col">
+              ${!isMine ? `<div class="msg-sender">${esc(m.senderName)}</div>` : ''}
+              <div class="${bubbleCls}">${inner}</div>
+              ${reactHtml ? `<div class="msg-actions-bar">${reactHtml}</div>` : ''}
+              <div class="msg-actions-bar">
+                <button type="button" class="msg-act-btn" onclick="quickReact('${room.id}','${m.id}','👍了解')">👍了解</button>
+                <button type="button" class="msg-act-btn" onclick="setReplyTarget('${room.id}','${m.id}')">↩返信</button>
+                <button type="button" class="msg-act-btn" onclick="pinMessage('${room.id}','${m.id}')">📌固定</button>
+                ${m.type !== 'bot' ? `<button type="button" class="msg-act-btn" onclick="openToTaskModal('${room.id}','${m.id}')">📝タスク化</button>` : ''}
+                ${isAdmin() ? `<button type="button" class="msg-act-btn" style="color:#FCA5A5;" onclick="deleteMessage('${room.id}','${m.id}')">🗑削除</button>` : ''}
+              </div>
+            </div>
+            <div class="msg-side-meta">
+              ${readIds.length > 0 ? `<span class="read-link" onclick="openReadsModal('${room.id}','${m.id}')">既読 ${readIds.length}</span>` : (isMine ? `<span class="read-link" style="opacity:0.6;" onclick="openReadsModal('${room.id}','${m.id}')">未読</span>` : '')}
+              <span>${fmtHM(m.createdAt)}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      box.innerHTML = html || '<div style="text-align:center; color:var(--text-muted); padding:30px 10px; font-size:0.84rem;">最初のメッセージを送ってみましょう！</div>';
+      hydrateLazyMedia();
+    }
+
+    function hydrateLazyMedia() {
+      const nodes = document.querySelectorAll('.lazy-media[data-media-id]');
+      nodes.forEach(async el => {
+        const mediaId = el.getAttribute('data-media-id');
+        if (!mediaId) return;
+        const rec = await getOrFetchMedia(mediaId);
+        if (rec && rec.data) {
+          el.classList.remove('lazy-media');
+          el.innerHTML = `<img src="${rec.data}" class="msg-img" alt="写真" />`;
+        } else {
+          el.innerHTML = `<span class="media-loading-lbl">⚠️ オフライン未取得</span>`;
+        }
+      });
+    }
+
+    function scrollChatToBottom() {
+      const box = document.getElementById('chatMessagesEl');
+      if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 45);
+    }
+
+    async function pushMessageToRoom(roomId, msgPayload, previewText) {
+      const u = currentUser();
+      const room = state.rooms[roomId];
+      if (!u || !room) return;
+      const now = Date.now();
+      const mid = makeOrderedMsgId(now);
+      const msg = {
+        id: mid, roomId,
+        senderId: u.id, senderName: u.name,
+        urgent: urgentMode, mustRead: mustReadMode,
+        replyTo: replyTarget ? { ...replyTarget } : null,
+        createdAt: now, deleted: false,
+        ...msgPayload
+      };
+
+      if (!roomMessages[roomId]) roomMessages[roomId] = {};
+      roomMessages[roomId][mid] = msg;
+      await idbPutMessages([msg]);
+
+      room.msgSeq = (room.msgSeq || 0) + 1;
+      room.lastMsgText = (urgentMode ? '🚨 ' : '') + previewText;
+      room.lastMsgAt = now;
+      room.lastMsgBy = u.name;
+      room.lastMsgById = u.id;
+      room.lastMsgUrgent = urgentMode;
+      room.updatedAt = now;
+      lastRoomSeqMap[roomId] = `${room.msgSeq}_${now}`;
+
+      urgentMode = false; mustReadMode = false;
+      updateComposerModeButtons();
+      clearReplyTarget();
+
+      await saveCoreState();
+      renderChatMessages();
+      renderRoomList();
+      scrollChatToBottom();
+
+      await enqueueOrSend(`chat/messages/${roomId}/${mid}`, 'PUT', msg);
+      await enqueueOrSend(`chat/rooms/${roomId}`, 'PUT', room);
+      await markRoomAsRead(roomId);
+    }
+
+    async function postSystemMessage(roomId, text) {
+      const room = state.rooms[roomId];
+      if (!room) return;
+      const now = Date.now();
+      const mid = makeOrderedMsgId(now, 'sys');
+      const msg = { id: mid, roomId, type: 'system', text, senderId: 'system', senderName: 'システム', createdAt: now, deleted: false };
+      if (!roomMessages[roomId]) roomMessages[roomId] = {};
+      roomMessages[roomId][mid] = msg;
+      await idbPutMessages([msg]);
+      room.msgSeq = (room.msgSeq || 0) + 1;
+      room.lastMsgText = text;
+      room.lastMsgAt = now;
+      room.lastMsgBy = 'システム';
+      room.lastMsgById = currentUser()?.id || 'system';
+      await enqueueOrSend(`chat/messages/${roomId}/${mid}`, 'PUT', msg);
+      await enqueueOrSend(`chat/rooms/${roomId}`, 'PUT', room);
+    }
+
+    async function sendTextMessage() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text || !state.activeRoomId) return;
+      inp.value = '';
+      await pushMessageToRoom(state.activeRoomId, { type: 'text', text }, text.slice(0, 42));
+    }
+    function handleChatInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 840) { e.preventDefault(); sendTextMessage(); }
+    }
+    function toggleUrgentMode() { urgentMode = !urgentMode; updateComposerModeButtons(); }
+    function toggleMustReadMode() { mustReadMode = !mustReadMode; updateComposerModeButtons(); }
+    function updateComposerModeButtons() {
+      document.getElementById('urgentToggleBtn').classList.toggle('on-urgent', urgentMode);
+      document.getElementById('mustReadToggleBtn').classList.toggle('on-must', mustReadMode);
+    }
+    function toggleStampDrawer() {
+      const d = document.getElementById('stampDrawer');
+      d.classList.toggle('hidden');
+      if (!d.classList.contains('hidden')) {
+        d.innerHTML = FIELD_STAMPS.map(s => `
+          <button type="button" class="stamp-pick-btn" onclick="sendStamp('${s.code}')">
+            <span>${s.emoji}</span><span>${esc(s.label)}</span>
+          </button>
+        `).join('');
+      }
+    }
+    async function sendStamp(code) {
+      const st = FIELD_STAMPS.find(s => s.code === code);
+      if (!st || !state.activeRoomId) return;
+      document.getElementById('stampDrawer').classList.add('hidden');
+      await pushMessageToRoom(state.activeRoomId, { type: 'stamp', stampCode: code, text: st.label }, `${st.emoji} ${st.label}`);
+    }
+
+    async function quickReact(roomId, msgId, label) {
+      const u = currentUser();
+      if (!roomReactions[roomId]) roomReactions[roomId] = {};
+      if (!roomReactions[roomId][msgId]) roomReactions[roomId][msgId] = {};
+      if (roomReactions[roomId][msgId][u.id]) {
+        delete roomReactions[roomId][msgId][u.id];
+        await enqueueOrSend(`chat/reactions/${roomId}/${msgId}/${u.id}`, 'DELETE', null);
+      } else {
+        const obj = { label, userName: u.name, at: Date.now() };
+        roomReactions[roomId][msgId][u.id] = obj;
+        await enqueueOrSend(`chat/reactions/${roomId}/${msgId}/${u.id}`, 'PUT', obj);
+      }
+      renderChatMessages();
+    }
+
+    async function confirmMustRead(roomId, msgId) {
+      const u = currentUser();
+      if (!roomAcks[roomId]) roomAcks[roomId] = {};
+      if (!roomAcks[roomId][msgId]) roomAcks[roomId][msgId] = {};
+      const obj = { userName: u.name, at: Date.now() };
+      roomAcks[roomId][msgId][u.id] = obj;
+      await enqueueOrSend(`chat/acks/${roomId}/${msgId}/${u.id}`, 'PUT', obj);
+      renderChatMessages();
+      showToast('✅ 確認済みを記録しました。');
+    }
+
+    function setReplyTarget(roomId, msgId) {
+      const m = roomMessages[roomId]?.[msgId];
+      if (!m) return;
+      replyTarget = { id: m.id, senderName: m.senderName, preview: (m.text || m.fileName || '写真/スタンプ').slice(0, 45) };
+      document.getElementById('replyPreviewText').textContent = `${replyTarget.senderName}: ${replyTarget.preview}`;
+      document.getElementById('replyPreviewBar').classList.remove('hidden');
+      document.getElementById('chatInput').focus();
+    }
+    function clearReplyTarget() { replyTarget = null; document.getElementById('replyPreviewBar').classList.add('hidden'); }
+
+    async function pinMessage(roomId, msgId) {
+      const room = state.rooms[roomId];
+      if (!room) return;
+      room.pinnedMsgId = msgId;
+      await saveCoreState();
+      await enqueueOrSend(`chat/rooms/${roomId}/pinnedMsgId`, 'PUT', msgId);
+      renderChatHeader();
+      showToast('📌 重要メッセージをトーク上部に固定しました。');
+    }
+    async function unpinRoomMessage() {
+      const room = state.rooms[state.activeRoomId];
+      if (!room) return;
+      room.pinnedMsgId = null;
+      await saveCoreState();
+      await enqueueOrSend(`chat/rooms/${room.id}/pinnedMsgId`, 'DELETE', null);
+      renderChatHeader();
+    }
+    function scrollToPinnedMessage() {
+      const room = state.rooms[state.activeRoomId];
+      const el = room?.pinnedMsgId ? document.getElementById('msg_' + room.pinnedMsgId) : null;
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function deleteMessage(roomId, msgId) {
+      if (!isAdmin()) { showToast('メッセージの削除は社長のみ実行できます。', true); return; }
+      const m = roomMessages[roomId]?.[msgId];
+      if (!m || !confirm('このメッセージを削除しますか？')) return;
+      m.deleted = true;
+      await idbPutMessages([m]);
+      await enqueueOrSend(`chat/messages/${roomId}/${msgId}/deleted`, 'PUT', true);
+      renderChatMessages();
+      showToast('🗑 メッセージを削除しました。');
+    }
+
+    function openReadsModal(roomId, msgId) {
+      const room = state.rooms[roomId], msg = roomMessages[roomId]?.[msgId];
+      if (!room || !msg) return;
+      const { readIds, unreadIds } = getReadInfoForMsg(room, msg);
+      const nameOf = id => state.chatUsers.find(u => u.id === id)?.name || '不明';
+      document.getElementById('readsModalTitle').textContent = '👁 既読・未読メンバー一覧';
+      document.getElementById('readsModalBody').innerHTML = `
+        <div>
+          <label class="field-label">✅ 既読済み（${readIds.length}名）</label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${readIds.length ? readIds.map(id => `<span class="badge badge-ok">✅ ${esc(nameOf(id))}</span>`).join('') : '<span style="font-size:0.8rem; color:var(--text-muted);">まだ既読メンバーはいません</span>'}
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border-soft); padding-top:10px;">
+          <label class="field-label">⏳ 未読（${unreadIds.length}名）</label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${unreadIds.length ? unreadIds.map(id => `<span class="badge badge-danger">⏳ ${esc(nameOf(id))}</span>`).join('') : '<span style="font-size:0.8rem; color:#6EE7B7;">全員既読です！</span>'}
+          </div>
+        </div>
+      `;
+      document.getElementById('readsModal').classList.remove('hidden');
+    }
+
+    function openAcksModal(roomId, msgId) {
+      const room = state.rooms[roomId], msg = roomMessages[roomId]?.[msgId];
+      if (!room || !msg) return;
+      const acks = roomAcks[roomId]?.[msgId] || {};
+      const others = (room.members || []).filter(id => id !== msg.senderId);
+      const doneIds = others.filter(id => acks[id]);
+      const waitIds = others.filter(id => !acks[id]);
+      const nameOf = id => state.chatUsers.find(u => u.id === id)?.name || '不明';
+      document.getElementById('readsModalTitle').textContent = '✅ 必読確認メンバー一覧';
+      document.getElementById('readsModalBody').innerHTML = `
+        <div>
+          <label class="field-label">✅ 確認済み（${doneIds.length}名）</label>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            ${doneIds.length ? doneIds.map(id => `<div class="badge badge-ok" style="justify-content:space-between; padding:6px 10px;"><span>${esc(nameOf(id))}</span><span>${fmtShortTime(acks[id].at)}</span></div>`).join('') : '<span style="font-size:0.8rem; color:var(--text-muted);">まだ確認者はいません</span>'}
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border-soft); padding-top:10px;">
+          <label class="field-label">⚠️ 未確認（${waitIds.length}名）</label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${waitIds.length ? waitIds.map(id => `<span class="badge badge-danger">⚠️ ${esc(nameOf(id))}</span>`).join('') : '<span style="font-size:0.8rem; color:#6EE7B7;">全員確認完了です！</span>'}
+          </div>
+        </div>
+      `;
+      document.getElementById('readsModal').classList.remove('hidden');
+    }
+
+    function handlePickPhoto(e) {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f || !state.activeRoomId) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1024;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const c = document.getElementById('markupCanvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          mkBaseImg = img;
+          mkHistory = [c.toDataURL('image/jpeg', 0.85)];
+          document.getElementById('photoCaptionInput').value = '';
+          setMkMode('free');
+          document.getElementById('markupModal').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function setMkMode(m) {
+      mkMode = m;
+      ['Free', 'Circle', 'Rect', 'Arrow'].forEach(k => {
+        const el = document.getElementById('mk' + k);
+        if (el) el.className = `btn ${m === k.toLowerCase() ? 'btn-gold' : 'btn-ghost'} btn-xs`;
+      });
+    }
+
+    function initMarkupCanvas() {
+      const c = document.getElementById('markupCanvas'), ctx = c.getContext('2d');
+      const pt = e => {
+        const r = c.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
+      };
+      const lw = () => Math.max(4, c.width * parseFloat(document.getElementById('mkWidth').value || '0.009'));
+      const col = () => document.getElementById('mkColor').value || '#EF4444';
+
+      const onDown = e => {
+        e.preventDefault(); mkDrawing = true;
+        const p = pt(e); mkStartX = p.x; mkStartY = p.y;
+        if (mkMode === 'free') {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col(); ctx.lineWidth = lw();
+        }
+      };
+      const onMove = e => {
+        if (!mkDrawing) return; e.preventDefault();
+        const p = pt(e);
+        if (mkMode === 'free') { ctx.lineTo(p.x, p.y); ctx.stroke(); }
+        else if (mkHistory.length) {
+          const snap = new Image();
+          snap.onload = () => {
+            ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(snap, 0, 0);
+            ctx.strokeStyle = col(); ctx.fillStyle = col(); ctx.lineWidth = lw();
+            if (mkMode === 'circle') {
+              ctx.beginPath();
+              ctx.ellipse((p.x + mkStartX) / 2, (p.y + mkStartY) / 2, Math.abs(p.x - mkStartX) / 2, Math.abs(p.y - mkStartY) / 2, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (mkMode === 'rect') {
+              ctx.strokeRect(mkStartX, mkStartY, p.x - mkStartX, p.y - mkStartY);
+            } else if (mkMode === 'arrow') {
+              const ang = Math.atan2(p.y - mkStartY, p.x - mkStartX), hl = ctx.lineWidth * 3.6;
+              ctx.beginPath(); ctx.moveTo(mkStartX, mkStartY); ctx.lineTo(p.x, p.y); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - hl * Math.cos(ang - Math.PI / 6), p.y - hl * Math.sin(ang - Math.PI / 6));
+              ctx.lineTo(p.x - hl * Math.cos(ang + Math.PI / 6), p.y - hl * Math.sin(ang + Math.PI / 6));
+              ctx.closePath(); ctx.fill();
+            }
+          };
+          snap.src = mkHistory[mkHistory.length - 1];
+        }
+      };
+      const onUp = () => { if (!mkDrawing) return; mkDrawing = false; mkHistory.push(c.toDataURL('image/jpeg', 0.85)); };
+      c.addEventListener('mousedown', onDown); c.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+      c.addEventListener('touchstart', onDown, { passive: false }); c.addEventListener('touchmove', onMove, { passive: false }); c.addEventListener('touchend', onUp);
+    }
+    function undoMk() {
+      if (mkHistory.length <= 1) return;
+      mkHistory.pop();
+      const c = document.getElementById('markupCanvas'), img = new Image();
+      img.onload = () => { c.getContext('2d').clearRect(0, 0, c.width, c.height); c.getContext('2d').drawImage(img, 0, 0); };
+      img.src = mkHistory[mkHistory.length - 1];
+    }
+    function clearMk() {
+      if (!mkBaseImg) return;
+      const c = document.getElementById('markupCanvas');
+      c.getContext('2d').drawImage(mkBaseImg, 0, 0, c.width, c.height);
+      mkHistory = [c.toDataURL('image/jpeg', 0.85)];
+    }
+
+    async function sendMarkedPhoto() {
+      const c = document.getElementById('markupCanvas');
+      const dataUrl = c.toDataURL('image/jpeg', 0.72);
+      const caption = document.getElementById('photoCaptionInput').value.trim();
+      closeModal('markupModal');
+
+      const mediaId = 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const mediaObj = { id: mediaId, data: dataUrl, mime: 'image/jpeg', name: 'photo.jpg', size: dataUrl.length, createdAt: Date.now() };
+      await idbPutMedia(mediaObj);
+      await enqueueOrSend(`chat/media/${mediaId}`, 'PUT', mediaObj);
+      await pushMessageToRoom(state.activeRoomId, { type: 'image', mediaId, text: caption }, caption ? `📷 ${caption}` : '📷 写真を送信しました');
+    }
+
+    function handlePickFile(e) {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f || !state.activeRoomId) return;
+      if (f.size > 5 * 1024 * 1024) {
+        showToast('ファイル容量は5MBまで送信できます（写真は📷ボタンから自動圧縮で送れます）。', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        const mediaId = 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const mediaObj = { id: mediaId, data: ev.target.result, mime: f.type, name: f.name, size: f.size, createdAt: Date.now() };
+        await idbPutMedia(mediaObj);
+        await enqueueOrSend(`chat/media/${mediaId}`, 'PUT', mediaObj);
+        await pushMessageToRoom(state.activeRoomId, {
+          type: 'file', mediaId, fileName: f.name, fileMime: f.type, fileSize: f.size, text: ''
+        }, `📎 ${f.name}`);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    async function openImagePreviewByMsg(msgId) {
+      const m = roomMessages[state.activeRoomId]?.[msgId];
+      if (!m) return;
+      let src = m.imageData || null;
+      if (!src && m.mediaId) {
+        const rec = await getOrFetchMedia(m.mediaId);
+        src = rec?.data || null;
+      }
+      if (!src) { showToast('写真を読み込めませんでした（オフラインの可能性があります）。', true); return; }
+      document.getElementById('previewImgEl').src = src;
+      document.getElementById('previewDownloadLink').href = src;
+      document.getElementById('imagePreviewModal').classList.remove('hidden');
+    }
+
+    async function downloadFileByMsg(roomId, msgId) {
+      const m = roomMessages[roomId]?.[msgId];
+      if (!m) return;
+      showToast('📎 ファイルを準備しています...');
+      let data = m.fileData || null;
+      if (!data && m.mediaId) {
+        const rec = await getOrFetchMedia(m.mediaId);
+        data = rec?.data || null;
+      }
+      if (!data) { showToast('ファイルを取得できませんでした。', true); return; }
+      const a = document.createElement('a');
+      a.href = data; a.download = m.fileName || 'file';
+      a.click();
+    }
+
+    function openToTaskModal(roomId, msgId) {
+      const room = state.rooms[roomId], msg = roomMessages[roomId]?.[msgId];
+      if (!room || !msg) return;
+      const activeProjs = state.taskProjects.filter(p => !p.archived);
+      if (!activeProjs.length) { showToast('HIROタスクに工事が登録されていません。', true); return; }
+      toTaskSourceMsg = msg;
+      document.getElementById('ttProject').innerHTML = activeProjs.map(p =>
+        `<option value="${p.id}" ${p.id === room.projectId ? 'selected' : ''}>${esc(p.name)}</option>`
+      ).join('');
+      document.getElementById('ttTitle').value = (msg.text || msg.fileName || '現場確認タスク').slice(0, 60);
+      document.getElementById('ttDue').value = offsetYMD(1);
+      document.getElementById('ttAssignee').value = currentUser()?.name || '';
+      document.getElementById('ttRemarks').value = `【HIROtalkより登録】\n発言者: ${msg.senderName}\n内容: ${msg.text || msg.fileName || '写真添付'}`;
+      document.getElementById('toTaskModal').classList.remove('hidden');
+    }
+
+    async function submitMessageToTask() {
+      const pid = document.getElementById('ttProject').value;
+      const title = document.getElementById('ttTitle').value.trim();
+      if (!pid || !title) { showToast('工事とタスク内容を入力してください。', true); return; }
+      const u = currentUser(), now = Date.now();
+      const tid = 'task_' + now + '_' + Math.random().toString(36).slice(2, 6);
+
+      let photos = [];
+      if (toTaskSourceMsg?.imageData) photos = [toTaskSourceMsg.imageData];
+      else if (toTaskSourceMsg?.type === 'image' && toTaskSourceMsg?.mediaId) {
+        const rec = await getOrFetchMedia(toTaskSourceMsg.mediaId);
+        if (rec?.data) photos = [rec.data];
+      }
+
+      const taskObj = {
+        id: tid, title,
+        dueDate: document.getElementById('ttDue').value || '',
+        assignee: document.getElementById('ttAssignee').value.trim() || u.name,
+        phase: document.getElementById('ttPhase').value,
+        priority: document.getElementById('ttPriority').value,
+        ball: document.getElementById('ttBall').value,
+        kyTags: [], recurrence: 'none',
+        remarks: document.getElementById('ttRemarks').value.trim(),
+        photos, subtasks: [], completed: false,
+        createdAt: now, updatedAt: now,
+        createdById: u.taskUserId || u.id, createdByName: u.name,
+        updatedById: u.taskUserId || u.id, updatedByName: u.name
+      };
+      const proj = state.taskProjects.find(p => p.id === pid);
+      if (proj) { if (!proj.tasks) proj.tasks = []; proj.tasks.unshift(taskObj); }
+      await enqueueOrSend(`sharedProjects/${pid}/tasks/${tid}`, 'PUT', taskObj);
+      await postSystemMessage(state.activeRoomId, `📝 ${u.name}さんがHIROタスクへ登録しました：「${title}」（期限:${taskObj.dueDate || '未定'}）`);
+      await saveCoreState();
+      closeModal('toTaskModal');
+      renderChatMessages();
+      showToast('📝 HIROタスクへ新規登録しました！');
+    }
+
+    /* =========================================================================
+       10. WEBRTC VOICE CALL & VIDEO CALL (ZERO EXTERNAL LIBRARIES)
+       ========================================================================= */
+    function startCallFromRoom(mode) {
+      if (!navigator.onLine) { showToast('通話にはインターネット接続が必要です。', true); return; }
+      const room = state.rooms[state.activeRoomId];
+      const me = currentUser();
+      if (!room || !me) return;
+      const others = (room.members || []).filter(id => id !== me.id).map(id => state.chatUsers.find(u => u.id === id)).filter(Boolean);
+      if (!others.length) { showToast('通話できる相手メンバーがいません。', true); return; }
+      if (others.length === 1) { initiateOutgoingCall(others[0], mode, room); return; }
+      callState.pendingCallMode = mode;
+      document.getElementById('callTargetTitle').textContent = mode === 'video' ? '📹 テレビ電話する相手を選択' : '📞 音声通話する相手を選択';
+      document.getElementById('callTargetList').innerHTML = others.map(u => `
+        <div class="member-card" onclick="pickCallTarget('${u.id}')">
+          <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
+          <div style="flex:1;"><div style="font-weight:900;">${esc(u.name)}</div><div style="font-size:0.75rem; color:var(--text-muted);">${esc(u.company || '-')}</div></div>
+          <span class="btn btn-gold btn-xs">${mode === 'video' ? '📹 発信' : '📞 発信'}</span>
+        </div>
+      `).join('');
+      document.getElementById('callTargetModal').classList.remove('hidden');
+    }
+
+    function pickCallTarget(uid) {
+      closeModal('callTargetModal');
+      const target = state.chatUsers.find(u => u.id === uid);
+      const room = state.rooms[state.activeRoomId];
+      if (target && room) initiateOutgoingCall(target, callState.pendingCallMode, room);
+    }
+
+    async function setupLocalMedia(mode) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('マイク/カメラ通話にはHTTPS環境が必要です。');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: mode === 'video' ? { facingMode: callState.facingMode } : false
+      });
+      callState.localStream = stream;
+      const lv = document.getElementById('localVideo');
+      lv.srcObject = stream;
+      lv.classList.toggle('hidden', mode !== 'video');
+      document.getElementById('audioOnlyAvatar').classList.toggle('hidden', mode === 'video');
+      return stream;
+    }
+
+    function createPeerConnection(callId, side) {
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }]
+      });
+      callState.localStream.getTracks().forEach(tr => pc.addTrack(tr, callState.localStream));
+      pc.ontrack = ev => { if (ev.streams && ev.streams[0]) document.getElementById('remoteVideo').srcObject = ev.streams[0]; };
+      let iceIdx = 0;
+      pc.onicecandidate = ev => {
+        if (ev.candidate) fbFetch(`chat/callIce/${callId}/${side}/${iceIdx++}`, 'PUT', ev.candidate.toJSON());
+      };
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') startCallTimer();
+        else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') endActiveCall();
+      };
+      callState.pc = pc;
+      return pc;
+    }
+
+    async function initiateOutgoingCall(target, mode, room) {
+      const me = currentUser();
+      callState.facingMode = 'user'; callState.muted = false; callState.camOff = false; callState.addedIceKeys.clear();
+      try { await setupLocalMedia(mode); }
+      catch (err) { showToast('マイク/カメラの許可が必要です：' + err.message, true); return; }
+
+      const callId = 'call_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const pc = createPeerConnection(callId, 'caller');
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      const callObj = {
+        id: callId, roomId: room.id, roomName: getRoomDisplayName(room),
+        callerId: me.id, callerName: me.name, calleeId: target.id, calleeName: target.name,
+        mode, status: 'ringing', offer: { type: offer.type, sdp: offer.sdp },
+        createdAt: Date.now(), updatedAt: Date.now()
+      };
+      callState.activeCallId = callId;
+      callState.callObj = callObj;
+
+      showCallOverlay(target.name, mode, '呼び出し中...', false);
+      await fbFetch(`chat/calls/${callId}`, 'PUT', callObj);
+
+      callState.ringInt = setInterval(() => playTone('ring'), 2800);
+      callState.pollInt = setInterval(async () => {
+        const res = await fbFetch(`chat/calls/${callId}`, 'GET');
+        if (!res.ok || !res.data) return;
+        const cur = res.data;
+        if (cur.status === 'declined' || cur.status === 'ended') {
+          showToast(cur.status === 'declined' ? '通話が拒否されました。' : '通話が終了しました。');
+          cleanupCall(); return;
+        }
+        if (cur.answer && pc.signalingState !== 'stable') {
+          clearInterval(callState.ringInt); callState.ringInt = null;
+          await pc.setRemoteDescription(new RTCSessionDescription(cur.answer));
+          document.getElementById('callStatusText').textContent = '接続中...';
+        }
+        await pullRemoteIce(callId, 'callee');
+      }, 1200);
+    }
+
+    async function pollCallsOnly() {
+      const res = await fbFetch('chat/calls', 'GET');
+      if (res.ok && res.data) checkIncomingCallsFromMap(res.data);
+    }
+
+    function checkIncomingCallsFromMap(callsMap) {
+      const me = currentUser();
+      if (!me || callState.activeCallId) return;
+      const now = Date.now();
+      const incoming = Object.values(callsMap || {}).find(c =>
+        c && c.calleeId === me.id && c.status === 'ringing' && (now - (c.createdAt || 0)) < 60000
+      );
+      if (!incoming) return;
+      callState.activeCallId = incoming.id;
+      callState.callObj = incoming;
+      showCallOverlay(incoming.callerName, incoming.mode, `${incoming.mode === 'video' ? '📹 テレビ電話' : '📞 音声通話'}の着信中...`, true);
+      playTone('ring');
+      callState.ringInt = setInterval(() => playTone('ring'), 2200);
+
+      callState.pollInt = setInterval(async () => {
+        const res = await fbFetch(`chat/calls/${incoming.id}`, 'GET');
+        if (res.ok && res.data && (res.data.status === 'ended' || res.data.status === 'declined')) {
+          showToast('相手が通話を終了しました。');
+          cleanupCall();
+        }
+      }, 1500);
+    }
+
+    async function acceptIncomingCall() {
+      const c = callState.callObj;
+      if (!c) return;
+      clearInterval(callState.ringInt); callState.ringInt = null;
+      clearInterval(callState.pollInt); callState.pollInt = null;
+      callState.addedIceKeys.clear();
+
+      try { await setupLocalMedia(c.mode); }
+      catch (err) { showToast('マイク/カメラの許可が必要です：' + err.message, true); declineIncomingCall(); return; }
+
+      document.getElementById('callIncomingControls').classList.add('hidden');
+      document.getElementById('callActiveControls').classList.remove('hidden');
+      document.getElementById('btnCallCam').classList.toggle('hidden', c.mode !== 'video');
+      document.getElementById('btnCallFlip').classList.toggle('hidden', c.mode !== 'video');
+      document.getElementById('callStatusText').textContent = '接続中...';
+
+      const pc = createPeerConnection(c.id, 'callee');
+      await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      await fbFetch(`chat/calls/${c.id}`, 'PATCH', {
+        status: 'active', answer: { type: answer.type, sdp: answer.sdp }, updatedAt: Date.now()
+      });
+
+      callState.pollInt = setInterval(async () => {
+        const res = await fbFetch(`chat/calls/${c.id}`, 'GET');
+        if (res.ok && res.data && res.data.status === 'ended') { showToast('通話が終了しました。'); cleanupCall(); return; }
+        await pullRemoteIce(c.id, 'caller');
+      }, 1200);
+    }
+
+    async function pullRemoteIce(callId, remoteSide) {
+      if (!callState.pc || !callState.pc.remoteDescription) return;
+      const res = await fbFetch(`chat/callIce/${callId}/${remoteSide}`, 'GET');
+      if (!res.ok || !res.data) return;
+      for (const [k, cand] of Object.entries(res.data)) {
+        if (!cand || callState.addedIceKeys.has(k)) continue;
+        callState.addedIceKeys.add(k);
+        try { await callState.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+      }
+    }
+
+    async function declineIncomingCall() {
+      const c = callState.callObj;
+      if (c) {
+        await fbFetch(`chat/calls/${c.id}/status`, 'PUT', 'declined');
+        await postSystemMessage(c.roomId, `📵 ${c.calleeName}さんが着信を応答しませんでした`);
+      }
+      cleanupCall();
+    }
+
+    async function endActiveCall() {
+      const c = callState.callObj;
+      if (c) {
+        await fbFetch(`chat/calls/${c.id}/status`, 'PUT', 'ended');
+        const lbl = c.mode === 'video' ? '📹 テレビ電話' : '📞 音声通話';
+        await postSystemMessage(c.roomId, `${lbl}（${c.callerName} ⇄ ${c.calleeName}）が終了しました`);
+      }
+      cleanupCall();
+    }
+
+    function showCallOverlay(peerName, mode, statusText, isIncoming) {
+      document.getElementById('callModeBadge').textContent = mode === 'video' ? '📹 テレビ電話' : '📞 音声通話';
+      document.getElementById('callPeerName').textContent = peerName;
+      document.getElementById('callStatusText').textContent = statusText;
+      document.getElementById('callIncomingControls').classList.toggle('hidden', !isIncoming);
+      document.getElementById('callActiveControls').classList.toggle('hidden', isIncoming);
+      document.getElementById('btnCallCam').classList.toggle('hidden', mode !== 'video');
+      document.getElementById('btnCallFlip').classList.toggle('hidden', mode !== 'video');
+      document.getElementById('callOverlay').classList.remove('hidden');
+    }
+
+    function startCallTimer() {
+      if (callState.timerInt) return;
+      let sec = 0;
+      callState.timerInt = setInterval(() => {
+        sec++;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('callStatusText').textContent = `通話中 ${m}:${s}`;
+      }, 1000);
+    }
+
+    function toggleCallMute() {
+      if (!callState.localStream) return;
+      callState.muted = !callState.muted;
+      callState.localStream.getAudioTracks().forEach(t => { t.enabled = !callState.muted; });
+      document.getElementById('btnCallMute').classList.toggle('active', callState.muted);
+    }
+    function toggleCallCamera() {
+      if (!callState.localStream) return;
+      callState.camOff = !callState.camOff;
+      callState.localStream.getVideoTracks().forEach(t => { t.enabled = !callState.camOff; });
+      document.getElementById('btnCallCam').classList.toggle('active', callState.camOff);
+    }
+    async function flipCallCamera() {
+      if (!callState.localStream || !callState.pc) return;
+      callState.facingMode = callState.facingMode === 'user' ? 'environment' : 'user';
+      try {
+        const nextStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: callState.facingMode } });
+        const nextTrack = nextStream.getVideoTracks()[0];
+        const sender = callState.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (sender) await sender.replaceTrack(nextTrack);
+        callState.localStream.getVideoTracks().forEach(t => t.stop());
+        callState.localStream = new MediaStream([...callState.localStream.getAudioTracks(), nextTrack]);
+        document.getElementById('localVideo').srcObject = callState.localStream;
+      } catch (e) { showToast('カメラ切替に対応していない端末です。', true); }
+    }
+    function cleanupCall() {
+      if (callState.ringInt) clearInterval(callState.ringInt);
+      if (callState.pollInt) clearInterval(callState.pollInt);
+      if (callState.timerInt) clearInterval(callState.timerInt);
+      if (callState.pc) { try { callState.pc.close(); } catch (e) {} }
+      if (callState.localStream) callState.localStream.getTracks().forEach(t => t.stop());
+      document.getElementById('remoteVideo').srcObject = null;
+      document.getElementById('localVideo').srcObject = null;
+      document.getElementById('callOverlay').classList.add('hidden');
+      callState = { ...callState, activeCallId: null, callObj: null, pc: null, localStream: null, ringInt: null, pollInt: null, timerInt: null, addedIceKeys: new Set() };
+    }
+
+    /* =========================================================================
+       11. ADMIN PANEL (APPROVE / 1-TAP IMPORT FROM HIROタスク / MANAGE)
+       ========================================================================= */
+    function updateAdminPendingBadge() {
+      const pend = (state.chatUsers || []).filter(u => u.status === 'pending').length;
+      const el = document.getElementById('adminPendingBadge');
+      if (el) { el.textContent = pend; el.classList.toggle('hidden', pend === 0); }
+    }
+    function openAdminModal() { switchAdminTab('pending'); document.getElementById('adminModal').classList.remove('hidden'); refreshAdminData(); }
+    function switchAdminTab(tab) {
+      ['Pending', 'Import', 'Members'].forEach(k => {
+        const lower = k.toLowerCase();
+        document.getElementById('admTab' + k).classList.toggle('active', tab === lower);
+        document.getElementById('admPane' + k).classList.toggle('hidden', tab !== lower);
+      });
+      renderAdminLists();
+    }
+    async function refreshAdminData() {
+      if (navigator.onLine) await syncUsersAndPin();
+      renderAdminLists(); updateAdminPendingBadge();
+    }
+    function renderAdminLists() {
+      const pend = state.chatUsers.filter(u => u.status === 'pending');
+      document.getElementById('admPendingList').innerHTML = !pend.length
+        ? '<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:0.84rem;">現在、承認待ちの申請はありません。</div>'
+        : pend.map(u => `
+          <div style="background:var(--navy-900); border:1.5px solid var(--gold-500); border-radius:12px; padding:11px; display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <div style="font-weight:900; font-size:0.95rem;">⏳ ${esc(u.name)} <small style="color:var(--text-muted);">(${esc(u.company || '-')})</small></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">ID: ${esc(u.loginId)}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <select id="tagSel_${u.id}" class="select" style="width:auto; min-height:36px; font-size:0.8rem;">
+                <option value="staff">🏢 社内・現場</option><option value="partner">🔧 協力業者</option><option value="family">🏠 家族専用</option>
+              </select>
+              <button type="button" class="btn btn-gold btn-sm" onclick="approveChatUser('${u.id}')">✅ 承認する</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="rejectChatUser('${u.id}')">却下</button>
+            </div>
+          </div>
+        `).join('');
+
+      const existingIds = new Set(state.chatUsers.map(u => u.id));
+      const existingTaskIds = new Set(state.chatUsers.map(u => u.taskUserId).filter(Boolean));
+      const importable = state.taskUsers.filter(t => t.status === 'approved' && !existingIds.has(t.id) && !existingTaskIds.has(t.id));
+      document.getElementById('admTaskImportList').innerHTML = !importable.length
+        ? '<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:0.84rem;">HIROタスクの承認済みメンバーは全員HIROtalkへ登録済みです。</div>'
+        : importable.map(t => `
+          <div style="background:var(--navy-900); border:1px solid var(--border-soft); border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-weight:900;">👷 ${esc(t.name)}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(t.company || '-')} ／ ID: ${esc(t.loginId)}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="impTag_${t.id}" class="select" style="width:auto; min-height:34px; font-size:0.76rem;">
+                <option value="staff">🏢 社内・現場</option><option value="partner">🔧 協力業者</option><option value="family">🏠 家族</option>
+              </select>
+              <button type="button" class="btn btn-gold btn-sm" onclick="importUserFromTask('${t.id}')">➕ 承認追加</button>
+            </div>
+          </div>
+        `).join('');
+
+      const others = state.chatUsers.filter(u => u.status !== 'pending');
+      document.getElementById('admMembersList').innerHTML = others.map(u => {
+        const isMe = u.id === state.currentUserId;
+        const tag = GROUP_TAGS[u.groupTag || 'staff'] || GROUP_TAGS.staff;
+        return `
+          <div style="background:var(--navy-900); border:1px solid var(--border-soft); border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-weight:900;">${u.status === 'approved' ? '✅' : '⛔'} ${u.role === 'admin' ? '👑 ' : ''}${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')} ／ ID: ${esc(u.loginId)}</div>
+            </div>
+            ${!isMe ? `
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <select class="select" style="width:auto; min-height:32px; font-size:0.74rem; padding:2px 6px;" onchange="changeUserTag('${u.id}', this.value)">
+                  <option value="staff" ${u.groupTag === 'staff' ? 'selected' : ''}>🏢 社内</option>
+                  <option value="partner" ${u.groupTag === 'partner' ? 'selected' : ''}>🔧 業者</option>
+                  <option value="family" ${u.groupTag === 'family' ? 'selected' : ''}>🏠 家族</option>
+                </select>
+                ${u.status === 'approved'
+                  ? `<button type="button" class="btn btn-danger btn-xs" onclick="setUserStatus('${u.id}','suspended')">停止</button>`
+                  : `<button type="button" class="btn btn-ok btn-xs" onclick="setUserStatus('${u.id}','approved')">再開</button>`}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+    async function approveChatUser(uid) {
+      const u = state.chatUsers.find(x => x.id === uid); if (!u) return;
+      u.status = 'approved'; u.groupTag = document.getElementById('tagSel_' + uid)?.value || 'staff'; u.updatedAt = Date.now();
+      await enqueueOrSend(`chat/users/${u.id}`, 'PUT', u);
+      if (u.groupTag !== 'family' && state.rooms['room_all_company']) {
+        state.rooms['room_all_company'].members = Array.from(new Set([...(state.rooms['room_all_company'].members || []), u.id]));
+        await enqueueOrSend('chat/rooms/room_all_company', 'PUT', state.rooms['room_all_company']);
+      }
+      await syncProjectRoomsFromTask(); await saveCoreState();
+      renderAdminLists(); updateAdminPendingBadge(); renderRoomList();
+      showToast(`✅ ${u.name} さんを承認しました！`);
+    }
+    async function rejectChatUser(uid) {
+      if (!confirm('この申請を却下・削除しますか？')) return;
+      state.chatUsers = state.chatUsers.filter(x => x.id !== uid);
+      await enqueueOrSend(`chat/users/${uid}`, 'DELETE', null);
+      await saveCoreState(); renderAdminLists(); updateAdminPendingBadge();
+      showToast('申請を却下しました。');
+    }
+    async function importUserFromTask(tid) {
+      const t = state.taskUsers.find(x => x.id === tid); if (!t) return;
+      const groupTag = document.getElementById('impTag_' + tid)?.value || 'staff';
+      const now = Date.now();
+      const newChatUser = {
+        id: t.id, loginId: t.loginId, name: t.name, company: t.company || '',
+        passHash: t.passHash, role: 'user', status: 'approved', groupTag,
+        taskUserId: t.id, createdAt: now, updatedAt: now
+      };
+      state.chatUsers.push(newChatUser);
+      await enqueueOrSend(`chat/users/${newChatUser.id}`, 'PUT', newChatUser);
+      if (groupTag !== 'family' && state.rooms['room_all_company']) {
+        state.rooms['room_all_company'].members = Array.from(new Set([...(state.rooms['room_all_company'].members || []), newChatUser.id]));
+        await enqueueOrSend('chat/rooms/room_all_company', 'PUT', state.rooms['room_all_company']);
+      }
+      await syncProjectRoomsFromTask(); await saveCoreState();
+      renderAdminLists(); renderRoomList();
+      showToast(`✅ ${t.name} さんをHIROtalkへ承認追加しました！`);
+    }
+    async function changeUserTag(uid, tag) {
+      const u = state.chatUsers.find(x => x.id === uid); if (!u) return;
+      u.groupTag = tag; u.updatedAt = Date.now();
+      await enqueueOrSend(`chat/users/${u.id}`, 'PUT', u); await saveCoreState();
+      showToast(`${u.name} さんの区分を変更しました。`);
+    }
+    async function setUserStatus(uid, st) {
+      const u = state.chatUsers.find(x => x.id === uid); if (!u) return;
+      u.status = st; u.updatedAt = Date.now();
+      await enqueueOrSend(`chat/users/${u.id}`, 'PUT', u); await saveCoreState();
+      renderAdminLists(); showToast(`${u.name} さんの状態を更新しました。`);
+    }
+
+    /* =========================================================================
+       12. GALLERY, SEARCH, CACHE MANAGEMENT, VOICE & UTILITIES
+       ========================================================================= */
+    function openGalleryModal() { switchGalleryTab('photos'); document.getElementById('galleryModal').classList.remove('hidden'); }
+    function switchGalleryTab(tab) {
+      document.getElementById('galTabPhotos').classList.toggle('active', tab === 'photos');
+      document.getElementById('galTabFiles').classList.toggle('active', tab === 'files');
+      document.getElementById('galPhotosGrid').classList.toggle('hidden', tab !== 'photos');
+      document.getElementById('galFilesList').classList.toggle('hidden', tab !== 'files');
+
+      const msgs = Object.values(roomMessages[state.activeRoomId] || {}).filter(m => m && !m.deleted).sort((a, b) => b.createdAt - a.createdAt);
+      const photos = msgs.filter(m => m.type === 'image');
+      document.getElementById('galPhotosGrid').innerHTML = !photos.length
+        ? '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">取得済み範囲に写真はありません。</div>'
+        : photos.map(m => {
+          const cached = m.imageData || (m.mediaId && memMediaCache.get(m.mediaId)) || '';
+          return cached
+            ? `<img src="${cached}" style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; border:1px solid var(--border-gold); cursor:pointer;" onclick="openImagePreviewByMsg('${m.id}')" />`
+            : `<div class="lazy-media" data-media-id="${esc(m.mediaId || '')}" style="width:100%; aspect-ratio:1; border-radius:9px; border:1px solid var(--border-gold); display:flex; align-items:center; justify-content:center; font-size:0.72rem; color:var(--gold-400); cursor:pointer;" onclick="openImagePreviewByMsg('${m.id}')">📷</div>`;
+        }).join('');
+      hydrateLazyMedia();
+
+      const files = msgs.filter(m => m.type === 'file');
+      document.getElementById('galFilesList').innerHTML = !files.length
+        ? '<div style="text-align:center; color:var(--text-muted); padding:20px;">取得済み範囲にファイルはありません。</div>'
+        : files.map(m => `
+          <div class="member-card" style="cursor:default;">
+            <span style="font-size:1.3rem;">📎</span>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:900; font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(m.fileName)}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">${esc(m.senderName)} ／ ${fmtBytes(m.fileSize)} ／ ${fmtShortTime(m.createdAt)}</div>
+            </div>
+            <button type="button" class="btn btn-gold btn-xs" onclick="downloadFileByMsg('${state.activeRoomId}','${m.id}')">⬇ 保存</button>
+          </div>
+        `).join('');
+    }
+
+    async function openGlobalSearchModal() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('globalSearchModal').classList.remove('hidden');
+      await runGlobalSearch();
+    }
+    async function runGlobalSearch() {
+      const kw = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
+      const u = currentUser();
+      const allCached = await idbGetAllCachedMessages();
+      const hits = [];
+      allCached.forEach(m => {
+        if (!m || m.deleted || m.type === 'system') return;
+        const room = state.rooms[m.roomId];
+        if (!room || !canViewRoom(room, u)) return;
+        const hay = `${m.text || ''} ${m.fileName || ''} ${m.senderName || ''}`.toLowerCase();
+        if (!kw || hay.includes(kw)) hits.push({ room, m });
+      });
+      hits.sort((a, b) => (b.m.createdAt || 0) - (a.m.createdAt || 0));
+      document.getElementById('globalSearchResults').innerHTML = !hits.length
+        ? '<div style="text-align:center; color:var(--text-muted); padding:20px;">一致するメッセージがありません。</div>'
+        : hits.slice(0, 40).map(h => `
+          <div class="member-card" onclick="closeModal('globalSearchModal'); openRoom('${h.room.id}');">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:0.74rem; color:var(--gold-400); font-weight:800;">${esc(getRoomDisplayName(h.room))} ／ ${esc(h.m.senderName)} (${fmtShortTime(h.m.createdAt)})</div>
+              <div style="font-size:0.86rem; margin-top:2px;">${esc((h.m.text || h.m.fileName || '写真/スタンプ').slice(0, 70))}</div>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    let voiceRec = null;
+    function toggleChatVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('音声入力はキーボードのマイク機能をご利用ください。', true); return; }
+      if (voiceRec) { voiceRec.stop(); return; }
+      const inp = document.getElementById('chatInput'), btn = document.getElementById('btnMicChat');
+      const rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.onstart = () => { voiceRec = rec; btn.classList.add('danger'); showToast('🎤 聞き取っています...'); };
+      rec.onresult = ev => { const txt = ev.results[0][0].transcript; if (txt) inp.value = inp.value ? `${inp.value} ${txt}` : txt; };
+      rec.onend = () => { voiceRec = null; btn.classList.remove('danger'); };
+      rec.start();
+    }
+
+    async function openSettingsModal() {
+      document.getElementById('settingAlertDays').value = String(state.settings?.alertDays || 3);
+      document.getElementById('settingSoundOn').checked = Boolean(state.settings?.soundOn !== false);
+      document.getElementById('settingsModal').classList.remove('hidden');
+      await refreshCacheInfoText();
+    }
+    async function refreshCacheInfoText() {
+      const el = document.getElementById('cacheInfoText');
+      try {
+        const d = idb || await openIDB();
+        if (!d) { el.textContent = 'IndexedDB利用不可'; return; }
+        const all = await new Promise(res => {
+          const tx = d.transaction('mediaCache', 'readonly');
+          const req = tx.objectStore('mediaCache').getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => res([]);
+        });
+        const totalBytes = all.reduce((s, x) => s + (x.data ? x.data.length : 0), 0);
+        el.textContent = `キャッシュ済み写真・ファイル：${all.length}件（約 ${fmtBytes(totalBytes)}）`;
+      } catch (e) { el.textContent = '集計できませんでした'; }
+    }
+    async function clearMediaCache() {
+      try {
+        const d = idb || await openIDB();
+        if (d) {
+          await new Promise(res => {
+            const tx = d.transaction('mediaCache', 'readwrite');
+            tx.objectStore('mediaCache').clear();
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        }
+        memMediaCache.clear();
+        await refreshCacheInfoText();
+        showToast('🧹 端末内キャッシュを整理しました（必要時に再取得されます）。');
+      } catch (e) {}
+    }
+    async function saveAlertSettings() {
+      state.settings.alertDays = parseInt(document.getElementById('settingAlertDays').value, 10) || 3;
+      state.settings.soundOn = document.getElementById('settingSoundOn').checked;
+      await saveCoreState();
+      showToast('設定を保存しました。');
+    }
+    async function exportChatBackup() {
+      const cachedMsgs = await idbGetAllCachedMessages();
+      const payload = { app: 'HIROtalk', exportedAt: new Date().toISOString(), rooms: state.rooms, messages: cachedMsgs };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `HIROtalk_backup_${offsetYMD(0).replace(/-/g, '')}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 取得済みトーク履歴をJSON保存しました。');
+    }
+
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function fmtYMD(ts) { const d = new Date(ts || Date.now()); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+    function fmtHM(ts) { const d = new Date(ts || Date.now()); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    function fmtShortTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts), now = new Date();
+      if (d.toDateString() === now.toDateString()) return fmtHM(ts);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+    function fmtBytes(b) {
+      if (!b) return '0 B';
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+      return (b / 1048576).toFixed(2) + ' MB';
+    }
+    function showToast(msg, isErr = false) {
+      const st = document.getElementById('toastStack'), el = document.createElement('div');
+      el.className = `toast ${isErr ? 'err' : ''}`; el.textContent = msg; st.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3800);
+    }
+
+    /* =========================================================================
+       13. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('quickPhraseBar').innerHTML = QUICK_PHRASES.map(p =>
+        `<button type="button" class="phrase-chip" onclick="document.getElementById('chatInput').value+='${esc(p)}'; document.getElementById('chatInput').focus();">${esc(p)}</button>`
+      ).join('');
+
+      try {
+        const iconUrl = new URL('./icon.png', window.location.href).href;
+        const mf = {
+          name: 'HIROtalk', short_name: 'HIROtalk', start_url: './', display: 'standalone',
+          background_color: '#0A1628', theme_color: '#0A1628',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+        };
+        document.getElementById('dynamicManifest').href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }));
+      } catch (e) {}
+
+      initMarkupCanvas();
+      window.addEventListener('online', () => {
+        updateSyncBadge(true);
+        flushSyncQueue().then(() => syncRoomsOnly(true));
+        startLightweightWatchers();
+      });
+      window.addEventListener('offline', () => updateSyncBadge(false));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && currentUser() && navigator.onLine) {
+          syncRoomsOnly(true);
+          if (state.activeRoomId) fetchRoomLatestMessages(state.activeRoomId, false);
+        }
+      });
+
+      await loadCoreState();
+      await bootAuth();
+    });
+  </script>
+</body>
+</html>
