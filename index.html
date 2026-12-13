@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#0A1628" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  <link id="dynamicManifest" rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
 
   <style>
     /* =========================================================================
@@ -659,6 +659,10 @@
         </div>
         <input id="roomSearchInput" class="input" style="min-height:38px; font-size:0.84rem;" placeholder="トーク名・工事名で絞り込み..." oninput="renderRoomList()" />
         <div id="roomFilterTabs" class="filter-scroll"></div>
+        <div id="pushPromptBanner" class="hidden" style="background:var(--gold-100); border:1.5px solid var(--gold-500); border-radius:10px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.74rem; font-weight:800; color:var(--gold-400);">🔔 閉じていても鳴る通知がOFFです</span>
+          <button type="button" class="btn btn-gold btn-xs" onclick="enableWebPushForThisDevice()">通知ONにする</button>
+        </div>
       </div>
 
       <div id="roomListEl" class="room-list"></div>
@@ -1049,6 +1053,23 @@
         <button type="button" class="modal-x" onclick="closeModal('settingsModal')">✕</button>
       </div>
       <div class="modal-body">
+        <div style="background:var(--navy-900); padding:11px; border-radius:11px; border:1.5px solid var(--gold-500); display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.86rem; font-weight:900; color:var(--gold-400);">📲 ロック画面プッシュ通知（アプリ閉鎖時も着信）</div>
+          <div id="pushStatusText" style="font-size:0.78rem; color:var(--text-muted); font-weight:800;">状態を確認中...</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnEnablePush" class="btn btn-gold btn-sm" style="flex:1;" onclick="enableWebPushForThisDevice()">🔔 このスマホの通知をON</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="sendTestPushToSelf()">🧪 テスト通知</button>
+          </div>
+          <div id="ownerPushServerBox" class="hidden" style="border-top:1px dashed var(--border-gold); padding-top:9px; margin-top:2px; display:flex; flex-direction:column; gap:7px;">
+            <label class="field-label" style="margin:0;">👑 社長専用：Cloudflare通知サーバーURL（全メンバー共通）</label>
+            <input id="inputPushWorkerUrl" class="input" style="min-height:38px; font-size:0.82rem;" placeholder="https://hirotalk-push.〇〇.workers.dev" />
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="savePushWorkerUrl()">💾 URLを保存（全員へ反映）</button>
+              <button type="button" class="btn btn-navy btn-sm" onclick="triggerServerCronNow()">🤖 サーバー期限通知テスト</button>
+            </div>
+          </div>
+        </div>
+
         <div style="background:var(--navy-900); padding:11px; border-radius:11px; border:1px solid var(--border-gold); display:flex; flex-direction:column; gap:8px;">
           <div style="font-size:0.84rem; font-weight:900; color:var(--gold-400);">🤖 HIROタスク期限アラートBot設定</div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -1137,6 +1158,9 @@
        ========================================================================= */
     const FB_DB_URL = "https://hirotasuku-f6d4d-default-rtdb.firebaseio.com";
     const PAGE_SIZE = 30;
+    const DEFAULT_VAPID_PUBLIC_KEY = "BPBQa3e94kIT__Gm66-rYkMRq8h5E5rjUywKBxUlvgw4OCd4WWzVrUhpMDubwE6ppS_ZTiZ8FiHbOt6nsMz-wVY";
+    let swRegistration = null;
+    let pendingOpenRoomId = new URLSearchParams(location.search).get('room') || null;
 
     const FIELD_STAMPS = [
       { code: 'ok', emoji: '👍', label: '了解！' },
@@ -1180,6 +1204,7 @@
       activeRoomId: null,
       roomFilter: 'all',
       settings: { alertDays: 3, soundOn: true },
+      pushConfig: { workerUrl: '', vapidPublicKey: DEFAULT_VAPID_PUBLIC_KEY, alertDays: 3 },
       syncQueue: []
     };
 
@@ -1529,6 +1554,13 @@
         renderRoomList();
         syncLightweightRoomsAndTask(false).then(() => {
           initialLoadDone = true;
+          refreshPushStatusUI();
+          autoRefreshExistingPushSub();
+          if (pendingOpenRoomId && state.rooms[pendingOpenRoomId]) {
+            const rid = pendingOpenRoomId;
+            pendingOpenRoomId = null;
+            openRoom(rid);
+          }
           runTaskAlertCheck(false);
           startLightweightWatchers();
         });
@@ -1794,14 +1826,18 @@
       if (!u || !navigator.onLine) return;
       await flushSyncQueue();
 
-      const [cuRes, tuRes, projRes, schedRes, colRes, botRes] = await Promise.all([
+      const [cuRes, tuRes, projRes, schedRes, colRes, botRes, pushCfgRes] = await Promise.all([
         fbFetch('chat/users', 'GET'),
         fbFetch('users', 'GET'),
         fbFetch('sharedProjects', 'GET'),
         fbFetch('sharedSchedules', 'GET'),
         fbFetch('siteColors', 'GET'),
-        fbFetch('chat/botLogs', 'GET')
+        fbFetch('chat/botLogs', 'GET'),
+        fbFetch('chat/meta/pushConfig', 'GET')
       ]);
+      if (pushCfgRes.ok && pushCfgRes.data) {
+        state.pushConfig = { ...state.pushConfig, ...pushCfgRes.data };
+      }
 
       if (cuRes.ok) state.chatUsers = Object.values(cuRes.data || {}).filter(x => x && x.id);
       if (tuRes.ok) state.taskUsers = Object.values(tuRes.data || {}).filter(x => x && x.id);
@@ -2093,6 +2129,16 @@
           await enqueueOrSend(`chat/botLogs/${botKey}`, 'PUT', logObj);
           await enqueueOrSend(`chat/messages/${rid}/${mid}`, 'PUT', msg);
           await enqueueOrSend(`chat/rooms/${rid}`, 'PUT', room);
+          sendRemotePushNotification({
+            targetUserIds: room.members || [],
+            excludeUserId: null,
+            title: `⚠️【${room.name}】HIROタスク期限アラート`,
+            body: `${ev.label} ${t.title}`,
+            roomId: rid,
+            urgent: true,
+            tag: `bot-${rid}`,
+            badge: 1
+          });
           postedCount++;
         }
       }
@@ -2228,6 +2274,7 @@
           </div>
         `;
       }).join('');
+      updateAppIconBadge();
     }
 
     async function openRoom(rid) {
@@ -2766,6 +2813,16 @@
       await enqueueOrSend(`chat/messages/${roomId}/${mid}`, 'PUT', msg);
       await enqueueOrSend(`chat/rooms/${roomId}`, 'PUT', room);
       await markRoomAsRead(roomId);
+      sendRemotePushNotification({
+        targetUserIds: room.members || [],
+        excludeUserId: u.id,
+        title: `${msg.urgent ? '🚨【緊急】' : ''}${getRoomDisplayName(room)}`,
+        body: `${u.name}：${previewText}`,
+        roomId: roomId,
+        urgent: Boolean(msg.urgent),
+        tag: `room-${roomId}`,
+        badge: 1
+      });
     }
 
     async function postSystemMessage(roomId, text) {
@@ -3242,6 +3299,16 @@
 
       showCallOverlay(target.name, mode, '呼び出し中...', false);
       await fbFetch(`chat/calls/${callId}`, 'PUT', callObj);
+      sendRemotePushNotification({
+        targetUserIds: [target.id],
+        excludeUserId: me.id,
+        title: mode === 'video' ? '📹 HIROtalk テレビ電話着信' : '📞 HIROtalk 音声通話着信',
+        body: `${me.name}さんから${mode === 'video' ? 'テレビ電話' : '着信'}です！タップして応答してください。`,
+        roomId: room.id,
+        urgent: true,
+        tag: `call-${callId}`,
+        badge: 1
+      });
 
       callState.ringInt = setInterval(() => playTone('ring'), 2800);
       callState.pollInt = setInterval(async () => {
@@ -3632,7 +3699,10 @@
     async function openSettingsModal() {
       document.getElementById('settingAlertDays').value = String(state.settings?.alertDays || 3);
       document.getElementById('settingSoundOn').checked = Boolean(state.settings?.soundOn !== false);
+      document.getElementById('ownerPushServerBox').classList.toggle('hidden', !isAdmin());
+      document.getElementById('inputPushWorkerUrl').value = state.pushConfig?.workerUrl || '';
       document.getElementById('settingsModal').classList.remove('hidden');
+      await refreshPushStatusUI();
       await refreshCacheInfoText();
     }
     async function refreshCacheInfoText() {
@@ -3669,6 +3739,10 @@
     async function saveAlertSettings() {
       state.settings.alertDays = parseInt(document.getElementById('settingAlertDays').value, 10) || 3;
       state.settings.soundOn = document.getElementById('settingSoundOn').checked;
+      if (isAdmin()) {
+        state.pushConfig.alertDays = state.settings.alertDays;
+        await enqueueOrSend('chat/meta/pushConfig/alertDays', 'PUT', state.settings.alertDays);
+      }
       await saveCoreState();
       showToast('設定を保存しました。');
     }
@@ -3703,6 +3777,241 @@
       setTimeout(() => { if (el.parentNode) el.remove(); }, 3800);
     }
 
+
+    /* =========================================================================
+       12.5 STEP 2: BACKGROUND WEB PUSH (SERVICE WORKER + CLOUDFLARE WORKERS)
+       ========================================================================= */
+    function getDeviceId() {
+      let id = localStorage.getItem('hirotalk_device_id');
+      if (!id) {
+        id = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('hirotalk_device_id', id);
+      }
+      return id;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const output = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
+      return output;
+    }
+
+    async function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return null;
+      try {
+        swRegistration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data?.type === 'OPEN_ROOM' && event.data.roomId) {
+            if (state.rooms[event.data.roomId]) openRoom(event.data.roomId);
+            else pendingOpenRoomId = event.data.roomId;
+          }
+        });
+        return swRegistration;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateAppIconBadge() {
+      try {
+        if (!('setAppBadge' in navigator)) return;
+        const u = currentUser();
+        if (!u) return;
+        let total = 0;
+        Object.values(state.rooms || {}).forEach(r => {
+          if (canViewRoom(r, u)) total += countUnreadInRoom(r);
+        });
+        if (total > 0) navigator.setAppBadge(total).catch(() => {});
+        else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+      } catch (e) {}
+    }
+
+    async function getCurrentPushSubscription() {
+      try {
+        const reg = swRegistration || (await navigator.serviceWorker?.ready);
+        if (!reg || !reg.pushManager) return null;
+        return await reg.pushManager.getSubscription();
+      } catch (e) { return null; }
+    }
+
+    async function autoRefreshExistingPushSub() {
+      const u = currentUser();
+      if (!u || !navigator.onLine) return;
+      const sub = await getCurrentPushSubscription();
+      if (sub) {
+        await saveSubscriptionToCloud(u.id, sub);
+      }
+    }
+
+    async function saveSubscriptionToCloud(uid, sub) {
+      const devId = getDeviceId();
+      const record = {
+        deviceId: devId,
+        userId: uid,
+        userName: currentUser()?.name || '',
+        subscription: sub.toJSON ? sub.toJSON() : sub,
+        updatedAt: Date.now()
+      };
+      await enqueueOrSend(`chat/pushSubs/${uid}/${devId}`, 'PUT', record);
+    }
+
+    async function refreshPushStatusUI() {
+      const statusEl = document.getElementById('pushStatusText');
+      const bannerEl = document.getElementById('pushPromptBanner');
+      const btnEl = document.getElementById('btnEnablePush');
+      const workerOk = Boolean((state.pushConfig?.workerUrl || '').trim());
+
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        if (statusEl) statusEl.textContent = '⚠️ iPhoneの場合はSafariの「ホーム画面に追加」から起動するとロック画面通知が使えます。';
+        if (bannerEl) bannerEl.classList.add('hidden');
+        return;
+      }
+
+      const sub = await getCurrentPushSubscription();
+      const granted = Notification.permission === 'granted';
+
+      if (granted && sub) {
+        if (statusEl) {
+          statusEl.textContent = workerOk
+            ? '✅ ロック画面通知 ON（アプリを閉じていても音＆内容が届きます）'
+            : '🟡 この端末の通知許可はONです（社長が通知サーバーURLを設定すると即時稼働します）';
+          statusEl.style.color = workerOk ? '#6EE7B7' : 'var(--gold-400)';
+        }
+        if (btnEl) btnEl.textContent = '🔄 通知登録を再同期';
+        if (bannerEl) bannerEl.classList.add('hidden');
+      } else {
+        if (statusEl) {
+          statusEl.textContent = Notification.permission === 'denied'
+            ? '⛔ 通知がブロックされています（スマホの設定→HIROtalk→通知を許可してください）'
+            : '⚪ 通知OFF（下のボタンをタップしてロック画面通知をONにできます）';
+          statusEl.style.color = 'var(--text-muted)';
+        }
+        if (btnEl) btnEl.textContent = '🔔 このスマホの通知をON';
+        if (bannerEl) bannerEl.classList.toggle('hidden', !workerOk || Notification.permission === 'denied');
+      }
+    }
+
+    async function enableWebPushForThisDevice() {
+      const u = currentUser();
+      if (!u) return;
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS && !isStandalone) {
+        showToast('iPhoneはSafari下部の共有ボタン→「ホーム画面に追加」から開いてONにしてください。', true);
+        return;
+      }
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showToast('このブラウザはバックグラウンド通知に対応していません（ホーム画面追加からお試しください）。', true);
+        return;
+      }
+
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          showToast('通知が許可されませんでした。スマホの通知設定をご確認ください。', true);
+          await refreshPushStatusUI();
+          return;
+        }
+        const reg = swRegistration || await registerServiceWorker() || await navigator.serviceWorker.ready;
+        const vapidKey = state.pushConfig?.vapidPublicKey || DEFAULT_VAPID_PUBLIC_KEY;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidKey)
+          });
+        }
+        await saveSubscriptionToCloud(u.id, sub);
+        await refreshPushStatusUI();
+        showToast('✅ ロック画面通知をONにしました！テスト通知もお試しいただけます。');
+      } catch (e) {
+        showToast('通知の登録に失敗しました：' + e.message, true);
+      }
+    }
+
+    async function savePushWorkerUrl() {
+      if (!isAdmin()) return;
+      const rawUrl = document.getElementById('inputPushWorkerUrl').value.trim().replace(/\/+$/, '');
+      if (!rawUrl || !rawUrl.startsWith('https://')) {
+        showToast('https:// から始まるCloudflare WorkerのURLを入力してください。', true);
+        return;
+      }
+      try {
+        const health = await fetch(rawUrl + '/health');
+        if (!health.ok) throw new Error('サーバー応答エラー');
+        const info = await health.json();
+        const cfg = {
+          workerUrl: rawUrl,
+          vapidPublicKey: info.vapidPublicKey || DEFAULT_VAPID_PUBLIC_KEY,
+          alertDays: state.settings?.alertDays || 3,
+          updatedAt: Date.now()
+        };
+        state.pushConfig = cfg;
+        await saveCoreState();
+        await enqueueOrSend('chat/meta/pushConfig', 'PUT', cfg);
+        await refreshPushStatusUI();
+        showToast('✅ 通知サーバーURLを接続＆全メンバーへ反映しました！');
+      } catch (e) {
+        showToast('サーバーへの接続テストに失敗しました。URLとDeploy状況をご確認ください。', true);
+      }
+    }
+
+    async function sendTestPushToSelf() {
+      const workerUrl = (state.pushConfig?.workerUrl || '').trim();
+      if (!workerUrl) {
+        showToast('先に社長の設定画面で通知サーバーURL（Cloudflare）を保存してください。', true);
+        return;
+      }
+      const sub = await getCurrentPushSubscription();
+      if (!sub) {
+        showToast('先に「🔔 このスマホの通知をON」をタップしてください。', true);
+        return;
+      }
+      showToast('🧪 テスト通知を送信しています...');
+      try {
+        const res = await fetch(workerUrl + '/test-push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub })
+        });
+        const data = await res.json();
+        if (data.ok) showToast('✅ 送信成功！通知が届いたかご確認ください（画面を閉じても届きます）。');
+        else showToast(`送信エラー（status: ${data.status || '?'}）`, true);
+      } catch (e) {
+        showToast('テスト送信に失敗しました：' + e.message, true);
+      }
+    }
+
+    async function triggerServerCronNow() {
+      const workerUrl = (state.pushConfig?.workerUrl || '').trim();
+      if (!workerUrl) { showToast('通知サーバーURLが未設定です。', true); return; }
+      showToast('🤖 サーバー側で全工事の期限チェックを実行中...');
+      try {
+        const res = await fetch(workerUrl + '/cron-check', { method: 'POST' });
+        const d = await res.json();
+        showToast(`🤖 チェック完了：Bot投稿 ${d.posted || 0}件 ／ プッシュ送信 ${d.pushed || 0}端末`);
+      } catch (e) {
+        showToast('サーバーチェックに失敗しました。', true);
+      }
+    }
+
+    function sendRemotePushNotification(payload) {
+      const workerUrl = (state.pushConfig?.workerUrl || '').trim();
+      if (!workerUrl || !navigator.onLine) return;
+      try {
+        fetch(workerUrl + '/notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     /* =========================================================================
        13. INITIALIZATION
        ========================================================================= */
@@ -3711,15 +4020,7 @@
         `<button type="button" class="phrase-chip" onclick="document.getElementById('chatInput').value+='${esc(p)}'; document.getElementById('chatInput').focus();">${esc(p)}</button>`
       ).join('');
 
-      try {
-        const iconUrl = new URL('./icon.png', window.location.href).href;
-        const mf = {
-          name: 'HIROtalk', short_name: 'HIROtalk', start_url: './', display: 'standalone',
-          background_color: '#0A1628', theme_color: '#0A1628',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
-        };
-        document.getElementById('dynamicManifest').href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }));
-      } catch (e) {}
+      await registerServiceWorker();
 
       initMarkupCanvas();
       window.addEventListener('online', () => {

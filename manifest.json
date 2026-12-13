@@ -1,0 +1,19 @@
+{
+  "name": "HIROtalk",
+  "short_name": "HIROtalk",
+  "description": "HIROシリーズ 現場連携チャット",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A1628",
+  "theme_color": "#0A1628",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
