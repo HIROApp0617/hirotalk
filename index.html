@@ -224,13 +224,58 @@
       background: var(--navy-950); display: flex; flex-direction: column; position: relative;
     }
 
-    @media (max-width: 839px) {
+    @media (max-width: 767px) {
       .pane-list { width: 100%; border-right: none; }
       .app-shell.chat-open .pane-list { display: none; }
       .app-shell:not(.chat-open) .pane-chat { display: none; }
     }
-    @media (min-width: 840px) {
+    @media (min-width: 768px) {
+      body {
+        background: radial-gradient(circle at top center, #162B4D 0%, #071020 72%, #040914 100%);
+      }
+      .app-shell {
+        max-width: 1040px;
+        margin: 0 auto;
+        border-left: 1.5px solid var(--border-gold);
+        border-right: 1.5px solid var(--border-gold);
+        box-shadow: 0 0 54px rgba(0, 0, 0, 0.68);
+      }
+      .pane-list { width: 330px; }
+      .app-shell .pane-list,
+      .app-shell .pane-chat { display: flex !important; }
       #btnBackToList { display: none !important; }
+      .auth-gate {
+        align-items: center;
+        padding: 28px 20px;
+      }
+      .auth-card { max-width: 480px; }
+      .modal-bg {
+        align-items: center;
+        padding: 24px 16px;
+      }
+      .modal-box { max-height: 86dvh; }
+      .msg-col { max-width: 72%; }
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
+      ::-webkit-scrollbar-track { background: rgba(6, 14, 28, 0.5); }
+      ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.6); }
+    }
+    @media (min-width: 1024px) {
+      .pane-list { width: 360px; }
+    }
+
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap .input { padding-right: 46px; }
+    .pw-eye {
+      position: absolute; right: 6px; width: 34px; height: 34px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 0.95rem; background: rgba(255, 255, 255, 0.06);
+    }
+    .pw-eye:active { color: var(--gold-400); }
+    .pc-url-box {
+      background: var(--navy-950); border: 1px solid var(--border-gold); border-radius: 10px;
+      padding: 8px 10px; font-size: 0.78rem; color: var(--gold-400); word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .list-header {
@@ -595,28 +640,68 @@
           </form>
         </div>
 
-        <!-- 通常ゲート：ログイン / 新規利用申請（一般ユーザーには管理UI非表示） -->
+        <!-- 通常ゲート：2タブ（ID・PWログイン / 新規申請・初回登録） -->
         <div id="authNormalPane" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
           <div class="tab-bar">
-            <button type="button" id="tabAuthLogin" class="tab-btn active" onclick="switchAuthTab('login')">ログイン</button>
-            <button type="button" id="tabAuthApply" class="tab-btn" onclick="switchAuthTab('apply')">新規利用申請</button>
+            <button type="button" id="tabAuthLogin" class="tab-btn active" onclick="switchAuthTab('login')">🔑 ID・PWログイン</button>
+            <button type="button" id="tabAuthApply" class="tab-btn" onclick="switchAuthTab('apply')">📝 新規申請・初回登録</button>
           </div>
 
           <form id="formLogin" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
-            <div><label class="field-label">ログインID（または申請した氏名）</label><input id="loginId" class="input" placeholder="IDまたは氏名を入力" required /></div>
-            <div><label class="field-label">パスコード</label><input id="loginPass" type="password" class="input" placeholder="パスコードを入力" required /></div>
-            <button type="submit" class="btn btn-gold" style="width:100%;">ログインする</button>
-            <p style="font-size:0.74rem; color:var(--text-muted); text-align:center;">
-              ※初めての方は「新規利用申請」から社長へ承認を依頼してください。
+            <div>
+              <label class="field-label" for="loginId">ログインID（大文字・小文字は区別しません）</label>
+              <input id="loginId" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="例：tanaka" required />
+            </div>
+            <div>
+              <label class="field-label" for="loginPass">パスワード</label>
+              <div class="pw-wrap">
+                <input id="loginPass" type="password" class="input" autocomplete="current-password" placeholder="パスワードを入力" required />
+                <button type="button" class="pw-eye" onclick="togglePwVisibility('loginPass', this)" aria-label="表示切替">👁</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">🔑 ログイン（別端末・PC引継ぎ）</button>
+            <p style="font-size:0.74rem; color:var(--text-muted); text-align:center; line-height:1.5;">
+              PC・機種変更時も同じIDとパスワードでアカウントを引き継げます。<br/>
+              パスワードを忘れた場合は社長へ仮パスワード発行を依頼してください。
             </p>
+            <div style="border-top:1px solid var(--border-soft); padding-top:9px; text-align:center;">
+              <button type="button" class="btn btn-ghost btn-xs" onclick="openOwnerPinModal('secret_login')">👑 オーナーPIN認証（社長・別端末引継ぎ）</button>
+            </div>
           </form>
 
           <form id="formApply" class="hidden" onsubmit="handleApply(event)" style="display:flex; flex-direction:column; gap:9px;">
-            <div><label class="field-label">希望ログインID（HIROタスクと同じID推奨）</label><input id="applyId" class="input" placeholder="例：tanaka" required /></div>
-            <div><label class="field-label">氏名（必須）</label><input id="applyName" class="input" placeholder="例：田中 太郎" required /></div>
-            <div><label class="field-label">会社名・所属・備考</label><input id="applyCompany" class="input" placeholder="例：〇〇塗装班 / 家族" required /></div>
-            <div><label class="field-label">パスコード（4桁以上）</label><input id="applyPass" type="password" class="input" minlength="4" placeholder="4桁以上" required /></div>
-            <button type="submit" class="btn btn-gold" style="width:100%;">📝 利用申請を送信（社長承認制）</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label class="field-label" for="applyName">お名前（必須）</label>
+                <input id="applyName" class="input" placeholder="例：田中 太郎" required />
+              </div>
+              <div>
+                <label class="field-label" for="applyCompany">所属・会社名（必須）</label>
+                <input id="applyCompany" class="input" placeholder="例：〇〇塗装班 / 家族" required />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="applyId">希望ログインID（スペース不可・重複不可）</label>
+              <input id="applyId" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="例：tanaka（半角英数字推奨）" required />
+            </div>
+            <div>
+              <label class="field-label" for="applyPass">パスワード（4文字以上）</label>
+              <div class="pw-wrap">
+                <input id="applyPass" type="password" class="input" minlength="4" autocomplete="new-password" placeholder="4文字以上で設定" required />
+                <button type="button" class="pw-eye" onclick="togglePwVisibility('applyPass', this)" aria-label="表示切替">👁</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="applyPassConfirm">確認用パスワード</label>
+              <div class="pw-wrap">
+                <input id="applyPassConfirm" type="password" class="input" minlength="4" autocomplete="new-password" placeholder="もう一度入力" required />
+                <button type="button" class="pw-eye" onclick="togglePwVisibility('applyPassConfirm', this)" aria-label="表示切替">👁</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">📝 新規申請・初回登録を送信</button>
+            <p style="font-size:0.73rem; color:var(--text-muted); text-align:center; line-height:1.45;">
+              ※すでに招待済みでパスワード未設定の方は、同じお名前またはIDで入力するとそのままアカウントを引き継げます。
+            </p>
           </form>
         </div>
 
@@ -627,6 +712,15 @@
           <p id="pendingInfoText" style="font-size:0.84rem; color:var(--text-muted); white-space:pre-line;"></p>
           <button type="button" class="btn btn-gold" onclick="recheckPending()">🔄 承認状況を再確認</button>
           <button type="button" class="btn btn-ghost" onclick="backToLoginFromPending()">ログイン画面へ戻る</button>
+        </div>
+
+        <!-- 利用停止ロック -->
+        <div id="authSuspendedPane" class="hidden" style="text-align:center; display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:2.5rem;">⛔</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#FCA5A5;">現在このアカウントは利用停止中です</div>
+          <p id="suspendedInfoText" style="font-size:0.84rem; color:var(--text-muted); white-space:pre-line;"></p>
+          <button type="button" class="btn btn-navy" onclick="recheckSuspended()">🔄 状態を再確認</button>
+          <button type="button" class="btn btn-ghost" onclick="backToLoginFromSuspended()">ログイン画面へ戻る</button>
         </div>
       </div>
     </div>
@@ -654,6 +748,10 @@
         </div>
         <div style="display:flex; align-items:center; gap:5px;">
           <button type="button" class="btn-icon" title="横断検索" onclick="openGlobalSearchModal()">🔍</button>
+          <button type="button" id="btnAccountOpen" class="btn-icon" title="アカウント設定" onclick="openAccountSettingsModal()" style="position:relative;">
+            👤
+            <span id="accountAlertBadge" class="pill-cnt hidden" style="position:absolute; top:-5px; right:-5px;">!</span>
+          </button>
           <button type="button" id="btnAdminOpen" class="btn-icon gold hidden" title="承認・メンバー管理" onclick="requestOwnerPinForAdmin()" style="position:relative;">
             👑
             <span id="adminPendingBadge" class="pill-cnt hidden" style="position:absolute; top:-5px; right:-5px;">0</span>
@@ -768,6 +866,108 @@
           <button type="submit" class="btn btn-gold">認証する</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Account Settings Modal (All Approved Members) -->
+  <div id="accountSettingsModal" class="modal-bg hidden" style="z-index:82;" onclick="if(event.target===this) closeModal('accountSettingsModal')">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <h3>👤 アカウント設定・端末引継ぎ</h3>
+        <button type="button" class="modal-x" onclick="closeModal('accountSettingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="accAlertBanner" class="hidden" style="background:var(--danger-bg); border:1.5px solid var(--danger); border-radius:11px; padding:10px; font-size:0.8rem; color:#FECACA; font-weight:800; line-height:1.5;"></div>
+
+        <div id="accProfileSummary" style="background:var(--navy-900); border:1px solid var(--border-gold); border-radius:11px; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;"></div>
+
+        <form onsubmit="saveAccountSettings(event)" style="display:flex; flex-direction:column; gap:10px; background:var(--navy-900); border:1px solid var(--border-soft); border-radius:12px; padding:12px;">
+          <div style="font-size:0.84rem; font-weight:900; color:var(--gold-400);">🔑 表示名・ログインID・パスワード設定</div>
+          <div>
+            <label class="field-label" for="accDisplayName">表示名（お名前・必須）</label>
+            <input id="accDisplayName" class="input" placeholder="例：田中 太郎" required />
+          </div>
+          <div>
+            <label class="field-label" for="accLoginId">ログインID（スペース不可・重複不可）</label>
+            <input id="accLoginId" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="例：tanaka" required />
+          </div>
+          <div>
+            <label class="field-label" id="accNewPassLabel" for="accNewPass">新しいパスワード（4文字以上・変更しない場合は空欄）</label>
+            <div class="pw-wrap">
+              <input id="accNewPass" type="password" class="input" autocomplete="new-password" placeholder="4文字以上" />
+              <button type="button" class="pw-eye" onclick="togglePwVisibility('accNewPass', this)" aria-label="表示切替">👁</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="accNewPassConfirm">確認用パスワード</label>
+            <div class="pw-wrap">
+              <input id="accNewPassConfirm" type="password" class="input" autocomplete="new-password" placeholder="新しいパスワードを再入力" />
+              <button type="button" class="pw-eye" onclick="togglePwVisibility('accNewPassConfirm', this)" aria-label="表示切替">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">💾 アカウント情報を保存する</button>
+        </form>
+
+        <div style="background:var(--navy-900); border:1px solid var(--border-gold); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.84rem; font-weight:900; color:var(--gold-400);">💻 PC・別端末で開く（同一アカウント引継ぎ）</div>
+          <p style="font-size:0.76rem; color:var(--text-muted); line-height:1.5;">
+            PCのブラウザや新しいスマホで下のURLを開き、設定した「ログインID」と「パスワード」でログインすると、そのまま同じアカウントで引き継げます。
+          </p>
+          <div id="accAppUrlDisplay" class="pc-url-box"></div>
+          <button type="button" class="btn btn-navy btn-sm" onclick="copyAppUrlForPc()">📋 アプリURLをコピー（PC・別端末案内付き）</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">🚪 ログアウト（別アカウントへ切替）</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('accountSettingsModal')">✕ 閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Password Reset & Temp Password Modal (Owner Only) -->
+  <div id="adminResetPwModal" class="modal-bg hidden" style="z-index:86;" onclick="if(event.target===this) closeModal('adminResetPwModal')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3>🔑 ID確認＆仮パスワード発行</h3>
+        <button type="button" class="modal-x" onclick="closeModal('adminResetPwModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="resetPwTargetUid" />
+        <div id="resetPwTargetInfo" style="background:var(--navy-900); border:1px solid var(--border-gold); border-radius:10px; padding:10px; font-size:0.82rem; line-height:1.55;"></div>
+
+        <div>
+          <label class="field-label" for="resetPwLoginId">ログインID（確認・未設定時はここで付与可能）</label>
+          <input id="resetPwLoginId" class="input" autocapitalize="none" autocorrect="off" placeholder="例：tanaka（スペース不可）" />
+        </div>
+
+        <div>
+          <label class="field-label" for="resetPwTempInput">仮パスワード（英数字6桁自動生成・手動編集可）</label>
+          <div style="display:flex; gap:6px;">
+            <input id="resetPwTempInput" class="input" autocapitalize="off" autocorrect="off" placeholder="4文字以上" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:900; letter-spacing:0.12em;" />
+            <button type="button" class="btn btn-navy btn-sm" onclick="generateTempPasswordInput()">🎲 再生成</button>
+          </div>
+          <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
+            ※ 確定しても本人のトーク履歴・工事・権限データは一切消えません。初回ログイン時に本人へPW変更画面が自動表示されます。
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-gold" onclick="confirmAdminResetPw()">🔑 この内容で仮パスワードを発行する</button>
+
+        <div id="resetPwResultBox" class="hidden" style="background:var(--navy-900); border:1.5px solid var(--ok); border-radius:12px; padding:11px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.84rem; font-weight:900; color:#6EE7B7;">✅ 仮パスワードを発行しました！下の文面をLINEで送ってください</div>
+          <textarea id="resetPwLineText" class="textarea" rows="7" readonly style="font-size:0.8rem; line-height:1.5;"></textarea>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="copyResetPwLineText()">📋 LINE送信用テキストをコピー</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="openResetPwLineApp()">💬 LINEを開く</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('adminResetPwModal')">✕ 閉じる</button>
+      </div>
     </div>
   </div>
 
@@ -1234,6 +1434,8 @@
     let toTaskSourceMsg = null;
     let ownerPinPurpose = 'admin';
     let logoTapTimes = [];
+    let suspendedUserId = null;
+    let mustChangeModalShownForUid = null;
 
     let sseRooms = null;
     let sseActiveRoom = null;
@@ -1429,6 +1631,137 @@
       return 'fb_' + (h >>> 0).toString(16);
     }
 
+    async function hashPassword(rawPw) {
+      return await sha256(String(rawPw || ''));
+    }
+
+    function hasPassword(u) {
+      if (!u) return false;
+      const h = u.pwHash || u.passHash || '';
+      return String(h).trim().length > 0;
+    }
+
+    async function verifyUserPassword(u, rawPw) {
+      if (!u || !hasPassword(u)) return false;
+      const h = await hashPassword(rawPw);
+      return (u.pwHash && u.pwHash === h) || (u.passHash && u.passHash === h);
+    }
+
+    function normalizeLoginId(str) {
+      return String(str || '').trim().toLowerCase();
+    }
+
+    function getUserLoginId(u) {
+      return String(u?.loginId || '').trim();
+    }
+
+    function validateLoginIdValue(rawId, excludeUid = null) {
+      const trimmed = String(rawId || '').trim();
+      if (!trimmed) return { ok: false, msg: 'ログインIDを入力してください。' };
+      if (/\s/.test(trimmed)) return { ok: false, msg: 'ログインIDにスペース（空白）は使用できません。' };
+      const norm = normalizeLoginId(trimmed);
+      const dup = (state.chatUsers || []).find(u => u && u.id !== excludeUid && normalizeLoginId(u.loginId) === norm);
+      if (dup) return { ok: false, msg: 'そのログインIDはすでに別のメンバーが使用しています。' };
+      return { ok: true, value: trimmed };
+    }
+
+    function getPublicAppUrl() {
+      try {
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          return location.origin + location.pathname.replace(/index\.html$/i, '');
+        }
+      } catch (e) {}
+      return 'https://hiroapp0617.github.io/hirotalk/';
+    }
+
+    async function copyTextReliable(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    function togglePwVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      if (btnEl) btnEl.textContent = isPw ? '🙈' : '👁';
+    }
+
+    async function clearLocalDeviceData(opts = {}) {
+      const keepUsers = opts.keepUsers ? [...(state.chatUsers || [])] : [];
+      const keepTaskUsers = opts.keepUsers ? [...(state.taskUsers || [])] : [];
+      const keepPinHash = opts.keepAdminPin ? state.adminPinHash : null;
+      const keepPushConfig = opts.keepPushConfig ? { ...(state.pushConfig || {}) } : { workerUrl: '', vapidPublicKey: DEFAULT_VAPID_PUBLIC_KEY, alertDays: 3 };
+
+      try {
+        localStorage.removeItem('hirotalk_session_v2');
+        localStorage.removeItem('hirotalk_session_v1');
+      } catch (e) {}
+
+      try {
+        const d = idb || await openIDB();
+        if (d) {
+          await new Promise(res => {
+            const stores = ['kv', 'messages', 'mediaCache'].filter(s => d.objectStoreNames.contains(s));
+            const tx = d.transaction(stores, 'readwrite');
+            stores.forEach(s => tx.objectStore(s).clear());
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        }
+      } catch (e) {}
+
+      roomMessages = {};
+      roomHasMore = {};
+      roomLoadingOlder = {};
+      roomReactions = {};
+      roomAcks = {};
+      memMediaCache.clear();
+      inflightMedia.clear();
+      lastRoomSeqMap = {};
+      initialLoadDone = false;
+      replyTarget = null;
+      urgentMode = false;
+      mustReadMode = false;
+      mustChangeModalShownForUid = null;
+
+      state = {
+        chatUsers: keepUsers,
+        taskUsers: keepTaskUsers,
+        taskProjects: [],
+        taskSchedules: [],
+        siteColors: {},
+        rooms: {},
+        reads: {},
+        botLogs: {},
+        currentUserId: null,
+        pendingUserId: null,
+        adminPinHash: keepPinHash,
+        activeRoomId: null,
+        roomFilter: 'all',
+        settings: { alertDays: 3, soundOn: true },
+        pushConfig: keepPushConfig,
+        syncQueue: []
+      };
+    }
+
     function makeOrderedMsgId(ts = Date.now(), tag = '') {
       const padded = String(ts).padStart(13, '0');
       const rnd = Math.random().toString(36).slice(2, 6);
@@ -1550,6 +1883,14 @@
       }
     }
 
+    function updateAccountAlertBadge() {
+      const u = currentUser();
+      const el = document.getElementById('accountAlertBadge');
+      if (!el) return;
+      const needsAttention = Boolean(u && (!getUserLoginId(u) || !hasPassword(u) || u.mustChangePw === true));
+      el.classList.toggle('hidden', !needsAttention);
+    }
+
     function renderAuthGate() {
       updateSyncBadge(navigator.onLine);
       const gate = document.getElementById('authGate');
@@ -1562,15 +1903,31 @@
         document.getElementById('myNameBadge').textContent = `${u.role === 'admin' ? '👑 ' : ''}${u.name}`;
         document.getElementById('btnAdminOpen').classList.toggle('hidden', u.role !== 'admin');
         updateAdminPendingBadge();
+        updateAccountAlertBadge();
         renderRoomList();
         syncLightweightRoomsAndTask(false).then(() => {
           initialLoadDone = true;
+          const refreshed = currentUser();
+          if (refreshed && refreshed.status === 'suspended') {
+            suspendedUserId = refreshed.id;
+            state.currentUserId = null;
+            saveCoreState().then(() => renderAuthGate());
+            return;
+          }
+          if (refreshed) {
+            document.getElementById('myNameBadge').textContent = `${refreshed.role === 'admin' ? '👑 ' : ''}${refreshed.name}`;
+          }
+          updateAccountAlertBadge();
           refreshPushStatusUI();
           autoRefreshExistingPushSub();
           if (pendingOpenRoomId && state.rooms[pendingOpenRoomId]) {
             const rid = pendingOpenRoomId;
             pendingOpenRoomId = null;
             openRoom(rid);
+          }
+          if (refreshed && refreshed.mustChangePw === true && mustChangeModalShownForUid !== refreshed.id) {
+            mustChangeModalShownForUid = refreshed.id;
+            setTimeout(() => openAccountSettingsModal(true), 250);
           }
           runTaskAlertCheck(false);
           startLightweightWatchers();
@@ -1584,6 +1941,7 @@
       document.getElementById('authOwnerSetupPane').classList.add('hidden');
       document.getElementById('authNormalPane').classList.add('hidden');
       document.getElementById('authPendingPane').classList.add('hidden');
+      document.getElementById('authSuspendedPane').classList.add('hidden');
 
       const hasChatAdmin = state.chatUsers.some(x => x.role === 'admin');
       if (!hasChatAdmin) {
@@ -1599,11 +1957,19 @@
         return;
       }
 
+      const susp = state.chatUsers.find(x => x.id === (suspendedUserId || state.currentUserId) && x.status === 'suspended');
+      if (susp) {
+        document.getElementById('authSuspendedPane').classList.remove('hidden');
+        document.getElementById('suspendedInfoText').textContent =
+          `対象アカウント：${susp.name}（${susp.company || '-'}）\nログインID：${susp.loginId || '未設定'}\n\n再開をご希望の場合は社長（管理者）へご連絡ください。`;
+        return;
+      }
+
       const pend = state.chatUsers.find(x => x.id === state.pendingUserId && x.status === 'pending');
       if (pend) {
         document.getElementById('authPendingPane').classList.remove('hidden');
         document.getElementById('pendingInfoText').textContent =
-          `申請者：${pend.name}（${pend.company || '-'}）\nログインID：${pend.loginId}\n\n社長の承認が完了したら「🔄 承認状況を再確認」を押してください。`;
+          `申請者：${pend.name}（${pend.company || '-'}）\nログインID：${pend.loginId || '未設定'}\n\n社長の承認が完了したら「🔄 承認状況を再確認」を押してください。`;
         return;
       }
       document.getElementById('authNormalPane').classList.remove('hidden');
@@ -1626,9 +1992,10 @@
       if (h !== (state.adminPinHash || def)) { showToast('管理PINが正しくありません。', true); return; }
 
       const now = Date.now();
+      const pw = taskAdmin.pwHash || taskAdmin.passHash || '';
       const ownerObj = {
-        id: taskAdmin.id, loginId: taskAdmin.loginId, name: taskAdmin.name, company: taskAdmin.company || '',
-        passHash: taskAdmin.passHash, role: 'admin', status: 'approved', groupTag: 'staff',
+        id: taskAdmin.id, loginId: taskAdmin.loginId || '', name: taskAdmin.name, company: taskAdmin.company || '',
+        passHash: pw, pwHash: pw, mustChangePw: false, role: 'admin', status: 'approved', groupTag: 'staff',
         taskUserId: taskAdmin.id, createdAt: now, updatedAt: now
       };
       state.chatUsers.push(ownerObj);
@@ -1648,15 +2015,17 @@
       const company = document.getElementById('setupCompany').value.trim();
       const pass = document.getElementById('setupPass').value;
       const pin = document.getElementById('setupPin').value.trim();
-      if (!loginId || !name || pass.length < 4 || !/^\d{4}$/.test(pin)) {
-        showToast('入力内容（パスコード4桁以上・管理PIN4桁）を確認してください。', true); return;
+      if (!loginId || /\s/.test(loginId) || !name || pass.length < 4 || !/^\d{4}$/.test(pin)) {
+        showToast('入力内容（IDスペース不可・パスワード4桁以上・管理PIN4桁）を確認してください。', true); return;
       }
       const id = safeKey(loginId);
       const matchedTask = state.taskUsers.find(t => t.id === id || t.name === name);
       const now = Date.now();
+      const pwHash = await hashPassword(pass);
       const ownerObj = {
-        id, loginId, name, company, passHash: await sha256(pass), role: 'admin', status: 'approved',
-        groupTag: 'staff', taskUserId: matchedTask ? matchedTask.id : id, createdAt: now, updatedAt: now
+        id, loginId, name, company, passHash: pwHash, pwHash: pwHash, mustChangePw: false,
+        role: 'admin', status: 'approved', groupTag: 'staff',
+        taskUserId: matchedTask ? matchedTask.id : id, createdAt: now, updatedAt: now
       };
       const pinHash = await sha256(pin);
       state.chatUsers.push(ownerObj);
@@ -1688,19 +2057,53 @@
       if (navigator.onLine) await syncUsersAndPin();
       const rawInput = document.getElementById('loginId').value.trim();
       const pass = document.getElementById('loginPass').value;
-      const id = safeKey(rawInput);
-      const hash = await sha256(pass);
+      if (!rawInput || !pass) { showToast('ログインIDとパスワードを入力してください。', true); return; }
 
-      const found = state.chatUsers.find(u => (u.id === id || u.name === rawInput) && u.passHash === hash);
+      const normInput = normalizeLoginId(rawInput);
+      const keyInput = safeKey(rawInput);
+
+      const candidates = state.chatUsers.filter(u =>
+        normalizeLoginId(u.loginId) === normInput || u.id === keyInput
+      );
+      let found = null;
+      for (const c of candidates) {
+        if (await verifyUserPassword(c, pass)) { found = c; break; }
+      }
+
       if (!found) {
-        showToast('未登録、またはID・パスコードが正しくありません。初回は「新規利用申請」をしてください。', true);
+        const idExistsNoPw = candidates.find(c => !hasPassword(c));
+        if (idExistsNoPw) {
+          showToast('このアカウントはパスワード未設定です。「📝 新規申請・初回登録」タブから初回パスワードを設定してください。', true);
+          return;
+        }
+        showToast('ログインIDまたはパスワードが正しくありません。忘れた場合は社長へ仮パスワード発行を依頼してください。', true);
         return;
       }
-      if (found.status === 'suspended') { showToast('このアカウントは現在利用停止中です。', true); return; }
-      if (found.status === 'pending') {
-        state.pendingUserId = found.id; await saveCoreState(); renderAuthGate(); return;
+
+      if (found.status === 'suspended') {
+        suspendedUserId = found.id;
+        state.currentUserId = null;
+        state.pendingUserId = null;
+        await saveCoreState();
+        renderAuthGate();
+        return;
       }
-      state.currentUserId = found.id; state.pendingUserId = null;
+      if (found.status === 'pending') {
+        suspendedUserId = null;
+        state.pendingUserId = found.id;
+        await saveCoreState();
+        renderAuthGate();
+        return;
+      }
+
+      const prevUid = state.currentUserId;
+      if (prevUid && prevUid !== found.id) {
+        await clearLocalDeviceData({ keepUsers: true, keepAdminPin: true, keepPushConfig: true });
+      }
+      suspendedUserId = null;
+      state.currentUserId = found.id;
+      state.pendingUserId = null;
+      mustChangeModalShownForUid = null;
       await saveCoreState();
       showToast(`ようこそ、${found.name} さん`);
       renderAuthGate();
@@ -1709,25 +2112,96 @@
     async function handleApply(e) {
       e.preventDefault();
       if (navigator.onLine) await syncUsersAndPin();
-      const loginId = document.getElementById('applyId').value.trim();
       const name = document.getElementById('applyName').value.trim();
       const company = document.getElementById('applyCompany').value.trim();
+      const rawLoginId = document.getElementById('applyId').value.trim();
       const pass = document.getElementById('applyPass').value;
-      const id = safeKey(loginId);
-      if (state.chatUsers.some(u => u.id === id)) {
-        showToast('そのログインIDは既に登録または申請済みです。', true); return;
+      const passConfirm = document.getElementById('applyPassConfirm').value;
+
+      if (!name || !company) { showToast('お名前と所属・会社名を入力してください。', true); return; }
+      if (!rawLoginId || /\s/.test(rawLoginId)) {
+        showToast('ログインIDはスペースなしで入力してください。', true); return;
       }
-      const matchedTask = state.taskUsers.find(t => t.id === id || t.name === name);
+      if (pass.length < 4) { showToast('パスワードは4文字以上で設定してください。', true); return; }
+      if (pass !== passConfirm) { showToast('確認用パスワードが一致しません。', true); return; }
+
+      const normId = normalizeLoginId(rawLoginId);
+      const pwHash = await hashPassword(pass);
       const now = Date.now();
+
+      const invitedUnset = state.chatUsers.find(u =>
+        !hasPassword(u) && (
+          (getUserLoginId(u) && normalizeLoginId(u.loginId) === normId) ||
+          (u.name && u.name.trim() === name)
+        )
+      );
+
+      if (invitedUnset) {
+        const dupOther = state.chatUsers.find(u => u.id !== invitedUnset.id && normalizeLoginId(u.loginId) === normId);
+        if (dupOther) { showToast('そのログインIDはすでに他のメンバーが使用しています。', true); return; }
+
+        invitedUnset.loginId = rawLoginId;
+        invitedUnset.pwHash = pwHash;
+        invitedUnset.passHash = pwHash;
+        invitedUnset.mustChangePw = false;
+        if (!invitedUnset.company && company) invitedUnset.company = company;
+        invitedUnset.updatedAt = now;
+
+        await enqueueOrSend(`chat/users/${invitedUnset.id}`, 'PATCH', {
+          loginId: invitedUnset.loginId,
+          pwHash,
+          passHash: pwHash,
+          mustChangePw: false,
+          company: invitedUnset.company || company,
+          updatedAt: now
+        });
+
+        if (invitedUnset.status === 'suspended') {
+          suspendedUserId = invitedUnset.id;
+          await saveCoreState();
+          renderAuthGate();
+          return;
+        }
+        if (invitedUnset.status === 'approved') {
+          if (state.currentUserId && state.currentUserId !== invitedUnset.id) {
+            await clearLocalDeviceData({ keepUsers: true, keepAdminPin: true, keepPushConfig: true });
+          }
+          state.currentUserId = invitedUnset.id;
+          state.pendingUserId = null;
+          suspendedUserId = null;
+          await saveCoreState();
+          showToast(`✅ 招待済みアカウント「${invitedUnset.name}」にID・パスワードを紐付けてログインしました！`);
+          renderAuthGate();
+          return;
+        }
+        state.pendingUserId = invitedUnset.id;
+        await saveCoreState();
+        showToast('📝 ID・パスワードを登録しました。社長の承認をお待ちください。');
+        renderAuthGate();
+        return;
+      }
+
+      const check = validateLoginIdValue(rawLoginId, null);
+      if (!check.ok) { showToast(check.msg, true); return; }
+
+      let uid = safeKey(rawLoginId);
+      if (state.chatUsers.some(u => u.id === uid)) {
+        uid = 'u_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      }
+      const matchedTask = state.taskUsers.find(t =>
+        normalizeLoginId(t.loginId) === normId || t.id === uid || t.name === name
+      );
       const userObj = {
-        id, loginId, name, company, passHash: await sha256(pass),
+        id: uid, loginId: rawLoginId, name, company,
+        passHash: pwHash, pwHash: pwHash, mustChangePw: false,
         role: 'user', status: 'pending', groupTag: 'staff',
         taskUserId: matchedTask ? matchedTask.id : null, createdAt: now, updatedAt: now
       };
       state.chatUsers.push(userObj);
-      state.pendingUserId = id;
+      state.pendingUserId = uid;
+      suspendedUserId = null;
       await saveCoreState();
-      await enqueueOrSend(`chat/users/${id}`, 'PUT', userObj);
+      await enqueueOrSend(`chat/users/${uid}`, 'PUT', userObj);
       showToast('📝 利用申請を送信しました。社長の承認をお待ちください。');
       renderAuthGate();
     }
@@ -1736,18 +2210,147 @@
       if (navigator.onLine) await syncUsersAndPin();
       const u = state.chatUsers.find(x => x.id === state.pendingUserId);
       if (u && u.status === 'approved') {
-        state.currentUserId = u.id; state.pendingUserId = null;
+        state.currentUserId = u.id; state.pendingUserId = null; suspendedUserId = null;
         await saveCoreState(); showToast('✅ 承認が確認されました！'); renderAuthGate();
+      } else if (u && u.status === 'suspended') {
+        suspendedUserId = u.id; state.pendingUserId = null;
+        await saveCoreState(); renderAuthGate();
       } else {
         showToast('まだ承認待ちの状態です。');
       }
     }
     async function backToLoginFromPending() { state.pendingUserId = null; await saveCoreState(); renderAuthGate(); }
+
+    async function recheckSuspended() {
+      if (navigator.onLine) await syncUsersAndPin();
+      const u = state.chatUsers.find(x => x.id === suspendedUserId);
+      if (u && u.status === 'approved') {
+        state.currentUserId = u.id; suspendedUserId = null;
+        await saveCoreState(); showToast('✅ アカウントが再開されました！'); renderAuthGate();
+      } else {
+        showToast('現在も利用停止中の状態です。');
+      }
+    }
+    async function backToLoginFromSuspended() { suspendedUserId = null; state.currentUserId = null; await saveCoreState(); renderAuthGate(); }
+
     async function handleLogout() {
+      if (!confirm('ログアウトして別アカウントへ切り替えますか？\n（この端末の一時キャッシュをクリアします。クラウド上のトーク履歴は消えません）')) return;
       closeModal('settingsModal');
-      state.currentUserId = null; state.activeRoomId = null;
-      stopLightweightWatchers(); await saveCoreState(); renderAuthGate();
-      showToast('ログアウトしました。');
+      closeModal('accountSettingsModal');
+      closeModal('adminModal');
+      stopLightweightWatchers();
+      document.getElementById('appShell').classList.remove('chat-open');
+      document.getElementById('chatActiveWrap').classList.add('hidden');
+      document.getElementById('chatEmptyState').classList.remove('hidden');
+      await clearLocalDeviceData({ keepUsers: true, keepAdminPin: true, keepPushConfig: true });
+      suspendedUserId = null;
+      if (navigator.onLine) await syncUsersAndPin();
+      renderAuthGate();
+      showToast('🚪 ログアウトしました（ローカルキャッシュをクリア済）。');
+    }
+
+    function openAccountSettingsModal(isForcedTempPw = false) {
+      const u = currentUser();
+      if (!u) return;
+
+      const alertEl = document.getElementById('accAlertBanner');
+      const needPw = !hasPassword(u) || u.mustChangePw === true;
+      if (u.mustChangePw === true || isForcedTempPw) {
+        alertEl.textContent = '⚠️ 仮パスワードでログイン中です。安全のため、今すぐご自身の新しいパスワード（4文字以上）を設定して保存してください。';
+        alertEl.classList.remove('hidden');
+      } else if (!getUserLoginId(u) || !hasPassword(u)) {
+        alertEl.textContent = '⚠️ ログインIDまたはパスワードが未設定です。PC利用や機種変更時の引き継ぎのため、今設定してください。';
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+
+      const pwBadge = !hasPassword(u)
+        ? '<span class="badge badge-danger">🔓 PW未設定</span>'
+        : u.mustChangePw
+          ? '<span class="badge badge-warn">⚠️ 仮PW中</span>'
+          : '<span class="badge badge-ok">🔐 PW設定済</span>';
+
+      document.getElementById('accProfileSummary').innerHTML = `
+        <div>
+          <div style="font-weight:900; font-size:0.94rem;">${u.role === 'admin' ? '👑 ' : '👷 '}${esc(u.name)}</div>
+          <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')} ／ 固有ID: ${esc(u.id)}</div>
+        </div>
+        <div>${pwBadge}</div>
+      `;
+
+      document.getElementById('accDisplayName').value = u.name || '';
+      document.getElementById('accLoginId').value = getUserLoginId(u);
+      document.getElementById('accNewPass').value = '';
+      document.getElementById('accNewPassConfirm').value = '';
+      document.getElementById('accNewPassLabel').textContent = needPw
+        ? '新しいパスワード（必須・4文字以上）'
+        : '新しいパスワード（4文字以上・変更しない場合は空欄）';
+      document.getElementById('accAppUrlDisplay').textContent = getPublicAppUrl();
+      document.getElementById('accountSettingsModal').classList.remove('hidden');
+    }
+
+    async function saveAccountSettings(e) {
+      e.preventDefault();
+      const u = currentUser();
+      if (!u) return;
+      if (navigator.onLine) await syncUsersAndPin();
+
+      const freshUser = state.chatUsers.find(x => x.id === u.id) || u;
+      const newName = document.getElementById('accDisplayName').value.trim();
+      const rawLoginId = document.getElementById('accLoginId').value.trim();
+      const newPw = document.getElementById('accNewPass').value;
+      const newPwConfirm = document.getElementById('accNewPassConfirm').value;
+
+      if (!newName) { showToast('表示名を入力してください。', true); return; }
+      const idCheck = validateLoginIdValue(rawLoginId, freshUser.id);
+      if (!idCheck.ok) { showToast(idCheck.msg, true); return; }
+
+      const mustSetPw = !hasPassword(freshUser) || freshUser.mustChangePw === true;
+      if (mustSetPw && !newPw) {
+        showToast('新しいパスワード（4文字以上）を入力してください。', true);
+        return;
+      }
+      if (newPw) {
+        if (newPw.length < 4) { showToast('パスワードは4文字以上で入力してください。', true); return; }
+        if (newPw !== newPwConfirm) { showToast('確認用パスワードが一致しません。', true); return; }
+      }
+
+      const now = Date.now();
+      const patch = {
+        name: newName,
+        loginId: idCheck.value,
+        updatedAt: now
+      };
+      if (newPw) {
+        const h = await hashPassword(newPw);
+        patch.pwHash = h;
+        patch.passHash = h;
+        patch.mustChangePw = false;
+      }
+
+      Object.assign(freshUser, patch);
+      await saveCoreState();
+      await enqueueOrSend(`chat/users/${freshUser.id}`, 'PATCH', patch);
+
+      document.getElementById('myNameBadge').textContent = `${freshUser.role === 'admin' ? '👑 ' : ''}${freshUser.name}`;
+      updateAccountAlertBadge();
+      closeModal('accountSettingsModal');
+      showToast('✅ アカウント情報を保存しました！');
+    }
+
+    async function copyAppUrlForPc() {
+      const url = getPublicAppUrl();
+      const u = currentUser();
+      const lid = getUserLoginId(u) || '（アカウント設定で登録したID）';
+      const msg = [
+        '【HIROtalk PC・別端末ログイン案内】',
+        `URL：${url}`,
+        `ログインID：${lid}`,
+        '※PCのブラウザや新しいスマホでURLを開き、「🔑 ID・PWログイン」からIDとパスワードを入力すると同じアカウントを引き継げます。'
+      ].join('\n');
+      const ok = await copyTextReliable(msg);
+      showToast(ok ? '📋 PC・別端末用のURLとログイン案内をコピーしました！' : 'コピーに失敗しました。URLを手動コピーしてください。', !ok);
     }
 
     function onLogoSecretTap() {
@@ -1769,17 +2372,39 @@
     async function verifyOwnerPin(e) {
       e.preventDefault();
       const pin = document.getElementById('ownerPinInput').value.trim();
+      if (navigator.onLine) await syncUsersAndPin();
       const h = await sha256(pin);
       const def = await sha256('0617');
       if (h !== (state.adminPinHash || def)) { showToast('管理PINが正しくありません。', true); return; }
       closeModal('ownerPinModal');
       if (ownerPinPurpose === 'secret_login') {
-        if (navigator.onLine) await syncUsersAndPin();
-        const adm = state.chatUsers.find(u => u.role === 'admin' && u.status === 'approved');
+        let adm = state.chatUsers.find(u => u.role === 'admin' && u.status === 'approved')
+          || state.chatUsers.find(u => u.role === 'admin');
+        if (!adm) {
+          const taskAdmin = state.taskUsers.find(u => u.role === 'admin' && u.status === 'approved');
+          if (taskAdmin) {
+            const now = Date.now();
+            const pw = taskAdmin.pwHash || taskAdmin.passHash || '';
+            adm = {
+              id: taskAdmin.id, loginId: taskAdmin.loginId || '', name: taskAdmin.name, company: taskAdmin.company || '',
+              passHash: pw, pwHash: pw, mustChangePw: false, role: 'admin', status: 'approved', groupTag: 'staff',
+              taskUserId: taskAdmin.id, createdAt: now, updatedAt: now
+            };
+            state.chatUsers.push(adm);
+            await enqueueOrSend(`chat/users/${adm.id}`, 'PUT', adm);
+            await ensureDefaultCompanyRoom(adm);
+          }
+        }
         if (adm) {
-          state.currentUserId = adm.id; state.pendingUserId = null;
-          await saveCoreState(); renderAuthGate();
-          setTimeout(() => openAdminModal(), 300);
+          if (state.currentUserId && state.currentUserId !== adm.id) {
+            await clearLocalDeviceData({ keepUsers: true, keepAdminPin: true, keepPushConfig: true });
+          }
+          state.currentUserId = adm.id;
+          state.pendingUserId = null;
+          suspendedUserId = null;
+          await saveCoreState();
+          showToast(`👑 オーナー「${adm.name}」のアカウントを自動引き継ぎしました！`);
+          renderAuthGate();
         } else {
           showToast('先にオーナー初期設定を行ってください。', true);
         }
@@ -2862,7 +3487,7 @@
       await pushMessageToRoom(state.activeRoomId, { type: 'text', text }, text.slice(0, 42));
     }
     function handleChatInputKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 840) { e.preventDefault(); sendTextMessage(); }
+      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 768) { e.preventDefault(); sendTextMessage(); }
     }
     function toggleUrgentMode() { urgentMode = !urgentMode; updateComposerModeButtons(); }
     function toggleMustReadMode() { mustReadMode = !mustReadMode; updateComposerModeButtons(); }
@@ -3553,15 +4178,28 @@
       document.getElementById('admMembersList').innerHTML = others.map(u => {
         const isMe = u.id === state.currentUserId;
         const tag = GROUP_TAGS[u.groupTag || 'staff'] || GROUP_TAGS.staff;
+        const lid = getUserLoginId(u);
+        const pwBadge = !hasPassword(u)
+          ? '<span class="badge badge-danger">🔓 PW未設定</span>'
+          : u.mustChangePw
+            ? '<span class="badge badge-warn">⚠️ 仮PW中</span>'
+            : '<span class="badge badge-ok">🔐 PW済</span>';
         return `
           <div style="background:var(--navy-900); border:1px solid var(--border-soft); border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-            <div>
-              <div style="font-weight:900;">${u.status === 'approved' ? '✅' : '⛔'} ${u.role === 'admin' ? '👑 ' : ''}${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
-              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')} ／ ID: ${esc(u.loginId)}</div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:900; display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+                <span>${u.status === 'approved' ? '✅' : '⛔'} ${u.role === 'admin' ? '👑 ' : ''}${esc(u.name)}</span>
+                <span class="badge ${tag.cls}">${tag.label}</span>
+                ${pwBadge}
+              </div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-top:3px;">
+                ${esc(u.company || '-')} ／ ログインID: <strong style="color:var(--gold-400);">${esc(lid || '未設定')}</strong>
+              </div>
             </div>
-            ${!isMe ? `
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <select class="select" style="width:auto; min-height:32px; font-size:0.74rem; padding:2px 6px;" onchange="changeUserTag('${u.id}', this.value)">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-navy btn-xs" onclick="openAdminResetPwModal('${u.id}')">🔑 PW再設定</button>
+              ${!isMe ? `
+                <select class="select" style="width:auto; min-height:30px; font-size:0.74rem; padding:2px 6px;" onchange="changeUserTag('${u.id}', this.value)">
                   <option value="staff" ${u.groupTag === 'staff' ? 'selected' : ''}>🏢 社内</option>
                   <option value="partner" ${u.groupTag === 'partner' ? 'selected' : ''}>🔧 業者</option>
                   <option value="family" ${u.groupTag === 'family' ? 'selected' : ''}>🏠 家族</option>
@@ -3569,8 +4207,8 @@
                 ${u.status === 'approved'
                   ? `<button type="button" class="btn btn-danger btn-xs" onclick="setUserStatus('${u.id}','suspended')">停止</button>`
                   : `<button type="button" class="btn btn-ok btn-xs" onclick="setUserStatus('${u.id}','approved')">再開</button>`}
-              </div>
-            ` : ''}
+              ` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -3598,9 +4236,11 @@
       const t = state.taskUsers.find(x => x.id === tid); if (!t) return;
       const groupTag = document.getElementById('impTag_' + tid)?.value || 'staff';
       const now = Date.now();
+      const importedPw = t.pwHash || t.passHash || '';
       const newChatUser = {
-        id: t.id, loginId: t.loginId, name: t.name, company: t.company || '',
-        passHash: t.passHash, role: 'user', status: 'approved', groupTag,
+        id: t.id, loginId: t.loginId || '', name: t.name, company: t.company || '',
+        passHash: importedPw, pwHash: importedPw, mustChangePw: false,
+        role: 'user', status: 'approved', groupTag,
         taskUserId: t.id, createdAt: now, updatedAt: now
       };
       state.chatUsers.push(newChatUser);
@@ -3622,8 +4262,109 @@
     async function setUserStatus(uid, st) {
       const u = state.chatUsers.find(x => x.id === uid); if (!u) return;
       u.status = st; u.updatedAt = Date.now();
-      await enqueueOrSend(`chat/users/${u.id}`, 'PUT', u); await saveCoreState();
+      await enqueueOrSend(`chat/users/${u.id}`, 'PATCH', { status: st, updatedAt: u.updatedAt });
+      await saveCoreState();
       renderAdminLists(); showToast(`${u.name} さんの状態を更新しました。`);
+    }
+
+    function generateUnambiguousTempPw(len = 6) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      try {
+        const arr = new Uint8Array(len);
+        crypto.getRandomValues(arr);
+        for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+      } catch (e) {
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function generateTempPasswordInput() {
+      const inp = document.getElementById('resetPwTempInput');
+      if (inp) inp.value = generateUnambiguousTempPw(6);
+    }
+
+    function openAdminResetPwModal(uid) {
+      if (!isAdmin()) return;
+      const u = state.chatUsers.find(x => x.id === uid);
+      if (!u) return;
+      document.getElementById('resetPwTargetUid').value = u.id;
+      const pwState = !hasPassword(u) ? '🔓 PW未設定' : u.mustChangePw ? '⚠️ 仮PW中' : '🔐 PW済';
+      document.getElementById('resetPwTargetInfo').innerHTML =
+        `<strong>${u.role === 'admin' ? '👑 ' : '👷 '}${esc(u.name)}</strong>（${esc(u.company || '-')}）<br/>現在状態：${pwState} ／ 固有ID：${esc(u.id)}`;
+      document.getElementById('resetPwLoginId').value = getUserLoginId(u);
+      document.getElementById('resetPwTempInput').value = generateUnambiguousTempPw(6);
+      document.getElementById('resetPwResultBox').classList.add('hidden');
+      document.getElementById('resetPwLineText').value = '';
+      document.getElementById('adminResetPwModal').classList.remove('hidden');
+    }
+
+    async function confirmAdminResetPw() {
+      if (!isAdmin()) return;
+      const uid = document.getElementById('resetPwTargetUid').value;
+      const target = state.chatUsers.find(x => x.id === uid);
+      if (!target) return;
+
+      const rawLoginId = document.getElementById('resetPwLoginId').value.trim();
+      const tempPw = document.getElementById('resetPwTempInput').value.trim();
+
+      const idCheck = validateLoginIdValue(rawLoginId, target.id);
+      if (!idCheck.ok) { showToast(idCheck.msg, true); return; }
+      if (!tempPw || tempPw.length < 4 || /\s/.test(tempPw)) {
+        showToast('仮パスワードはスペースなしの4文字以上で入力してください。', true);
+        return;
+      }
+
+      const now = Date.now();
+      const h = await hashPassword(tempPw);
+      const patch = {
+        loginId: idCheck.value,
+        pwHash: h,
+        passHash: h,
+        mustChangePw: true,
+        updatedAt: now
+      };
+
+      Object.assign(target, patch);
+      await saveCoreState();
+      await enqueueOrSend(`chat/users/${target.id}`, 'PATCH', patch);
+
+      const url = getPublicAppUrl();
+      const lineMsg = [
+        `${target.name}さん、お疲れ様です！`,
+        'HIROtalkのログイン情報（仮パスワード）を発行しました。',
+        '',
+        '▼アプリURL',
+        url,
+        '',
+        `🔑 ログインID：${idCheck.value}`,
+        `🔑 仮パスワード：${tempPw}`,
+        '',
+        '【手順】',
+        '① 上のURL（またはホーム画面のHIROtalk）を開く',
+        '②「🔑 ID・PWログイン」にIDと仮パスワードを入力してログイン',
+        '③ ログイン後に自動で開く「👤 アカウント設定」から、ご自身の新しいパスワードへ変更してください。'
+      ].join('\n');
+
+      document.getElementById('resetPwLineText').value = lineMsg;
+      document.getElementById('resetPwResultBox').classList.remove('hidden');
+      renderAdminLists();
+      updateAccountAlertBadge();
+      showToast(`🔑 ${target.name} さんの仮パスワードを発行しました！`);
+    }
+
+    async function copyResetPwLineText() {
+      const txt = document.getElementById('resetPwLineText').value;
+      if (!txt) return;
+      const ok = await copyTextReliable(txt);
+      showToast(ok ? '📋 LINE送信用テキストをコピーしました！' : 'コピーに失敗しました。', !ok);
+    }
+
+    function openResetPwLineApp() {
+      const txt = document.getElementById('resetPwLineText').value;
+      if (!txt) return;
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(txt)}`, '_blank');
     }
 
     /* =========================================================================
