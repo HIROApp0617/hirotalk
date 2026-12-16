@@ -577,6 +577,27 @@
     .call-btn.active { background: var(--gold-500); color: var(--navy-950); }
     .call-btn.accept { background: var(--ok); border-color: #A7F3D0; width: 66px; height: 66px; }
     .call-btn.hangup { background: var(--danger); border-color: #FECACA; width: 66px; height: 66px; }
+    @keyframes callRingPulse {
+      0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.72), 0 0 0 0 rgba(16, 185, 129, 0.45); transform: scale(1); }
+      55% { box-shadow: 0 0 0 22px rgba(212, 175, 55, 0), 0 0 0 10px rgba(16, 185, 129, 0); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0), 0 0 0 0 rgba(16, 185, 129, 0); transform: scale(1); }
+    }
+    .call-ringing-pulse { animation: callRingPulse 1.5s ease-out infinite; }
+    .btn-tel {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+      border: 1.5px solid rgba(16, 185, 129, 0.65);
+      text-decoration: none;
+    }
+    .guide-tip-box {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
 
     .toast-stack {
       position: fixed; top: max(64px, calc(var(--safe-top) + 12px)); left: 50%; transform: translateX(-50%);
@@ -683,6 +704,10 @@
             <div>
               <label class="field-label" for="applyId">希望ログインID（スペース不可・重複不可）</label>
               <input id="applyId" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="例：tanaka（半角英数字推奨）" required />
+            </div>
+            <div>
+              <label class="field-label" for="applyPhone">携帯電話番号（任意・ワンタップ発信＆緊急連絡用）</label>
+              <input id="applyPhone" type="tel" class="input" autocomplete="tel" placeholder="例：090-1234-5678（未入力でも可）" />
             </div>
             <div>
               <label class="field-label" for="applyPass">パスワード（4文字以上）</label>
@@ -799,6 +824,7 @@
           </div>
           <div class="chat-header-actions">
             <button type="button" id="btnRoomMembers" class="btn btn-gold btn-xs" onclick="openRoomMembersModal()">＋メンバー</button>
+            <a id="btnDirectTel" href="#" class="btn btn-tel btn-xs hidden" title="携帯電話へワンタップ発信">📱携帯</a>
             <button type="button" class="btn-icon gold" title="音声通話" onclick="startCallFromRoom('audio')">📞</button>
             <button type="button" class="btn-icon gold" title="テレビ電話" onclick="startCallFromRoom('video')">📹</button>
             <button type="button" class="btn-icon" title="写真・ファイル一覧" onclick="openGalleryModal()">🖼</button>
@@ -892,6 +918,10 @@
             <input id="accLoginId" class="input" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="例：tanaka" required />
           </div>
           <div>
+            <label class="field-label" for="accPhone">📱 携帯電話番号（任意・ワンタップ発信＆緊急時用）</label>
+            <input id="accPhone" type="tel" class="input" autocomplete="tel" placeholder="例：090-1234-5678" />
+          </div>
+          <div>
             <label class="field-label" id="accNewPassLabel" for="accNewPass">新しいパスワード（4文字以上・変更しない場合は空欄）</label>
             <div class="pw-wrap">
               <input id="accNewPass" type="password" class="input" autocomplete="new-password" placeholder="4文字以上" />
@@ -941,6 +971,14 @@
         <div>
           <label class="field-label" for="resetPwLoginId">ログインID（確認・未設定時はここで付与可能）</label>
           <input id="resetPwLoginId" class="input" autocapitalize="none" autocorrect="off" placeholder="例：tanaka（スペース不可）" />
+        </div>
+
+        <div>
+          <label class="field-label" for="resetPwPhone">📱 携帯電話番号（任意・ワンタップ発信＆緊急用）</label>
+          <div style="display:flex; gap:6px;">
+            <input id="resetPwPhone" type="tel" class="input" placeholder="例：090-1234-5678" />
+            <button type="button" class="btn btn-ok btn-sm" onclick="saveAdminMemberPhoneOnly()">📱 番号のみ保存</button>
+          </div>
         </div>
 
         <div>
@@ -1270,6 +1308,11 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" id="btnEnablePush" class="btn btn-gold btn-sm" style="flex:1;" onclick="enableWebPushForThisDevice()">🔔 このスマホの通知をON</button>
             <button type="button" class="btn btn-navy btn-sm" onclick="sendTestPushToSelf()">🧪 テスト通知</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="testRingtoneMelody()">🎵 着信音テスト</button>
+          </div>
+          <div class="guide-tip-box">
+            <strong style="color:var(--gold-400);">💡 iPhoneで着信バナーを消えにくくする設定（おすすめ）</strong><br/>
+            iPhoneの「設定」→「通知」→「HIROtalk」→「バナースタイル」を<strong>「持続的」</strong>にすると、着信バナーが画面上部にずっと残り、タップした瞬間に着信応答画面が開きます。
           </div>
           <div id="ownerPushServerBox" class="hidden" style="border-top:1px dashed var(--border-gold); padding-top:9px; margin-top:2px; display:flex; flex-direction:column; gap:7px;">
             <label class="field-label" style="margin:0;">👑 社長専用：Cloudflare通知サーバーURL（全メンバー共通）</label>
@@ -1332,25 +1375,30 @@
   <div id="callOverlay" class="call-overlay hidden">
     <div style="text-align:center;">
       <div id="callModeBadge" class="badge badge-gold" style="margin-bottom:6px;">📞 音声通話</div>
-      <div id="callPeerName" style="font-size:1.3rem; font-weight:900; color:var(--white);">通話相手</div>
-      <div id="callStatusText" style="font-size:0.88rem; color:var(--gold-400); font-weight:800; margin-top:3px;">発信中...</div>
+      <div id="callPeerName" style="font-size:1.38rem; font-weight:900; color:var(--white);">通話相手</div>
+      <div id="callStatusText" style="font-size:0.9rem; color:var(--gold-400); font-weight:800; margin-top:4px;">発信中...</div>
+      <div id="callSubNote" style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;"></div>
     </div>
 
     <div class="call-video-stage">
       <video id="remoteVideo" autoplay playsinline></video>
       <video id="localVideo" autoplay playsinline muted class="hidden"></video>
-      <div id="audioOnlyAvatar" style="position:absolute; display:flex; flex-direction:column; align-items:center; gap:10px;">
-        <div class="brand-badge lg" style="margin:0;">
+      <div id="audioOnlyAvatar" style="position:absolute; display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div id="callAvatarBadge" class="brand-badge lg call-ringing-pulse" style="margin:0;">
           <img src="./icon.png" alt="HIROtalk" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <div class="fallback-logo hidden"><span style="font-size:30px;">📞</span><span>CALL</span></div>
         </div>
-        <div style="font-size:0.84rem; color:var(--text-muted); font-weight:800;">音声通話接続</div>
+        <div id="callAvatarLabel" style="font-size:0.84rem; color:var(--text-muted); font-weight:800;">音声通話接続</div>
       </div>
+    </div>
+
+    <div id="callFallbackTelWrap" class="hidden" style="text-align:center; margin-bottom:10px;">
+      <button type="button" id="btnCallFallbackTel" class="btn btn-tel btn-sm" onclick="switchCallToCellular()">📱 出ない場合は携帯電話でかける</button>
     </div>
 
     <div id="callIncomingControls" class="call-controls hidden">
       <button type="button" class="call-btn hangup" onclick="declineIncomingCall()" title="拒否">📵</button>
-      <button type="button" class="call-btn accept" onclick="acceptIncomingCall()" title="応答">📞</button>
+      <button type="button" class="call-btn accept call-ringing-pulse" onclick="acceptIncomingCall()" title="応答">📞</button>
     </div>
 
     <div id="callActiveControls" class="call-controls">
@@ -1372,6 +1420,7 @@
     const DEFAULT_VAPID_PUBLIC_KEY = "BPBQa3e94kIT__Gm66-rYkMRq8h5E5rjUywKBxUlvgw4OCd4WWzVrUhpMDubwE6ppS_ZTiZ8FiHbOt6nsMz-wVY";
     let swRegistration = null;
     let pendingOpenRoomId = new URLSearchParams(location.search).get('room') || null;
+    let pendingOpenCallId = new URLSearchParams(location.search).get('call') || null;
 
     const FIELD_STAMPS = [
       { code: 'ok', emoji: '👍', label: '了解！' },
@@ -1449,7 +1498,8 @@
     let callState = {
       activeCallId: null, callObj: null, pc: null, localStream: null,
       facingMode: 'user', muted: false, camOff: false,
-      timerInt: null, pollInt: null, ringInt: null,
+      timerInt: null, pollInt: null, ringInt: null, pushRetryInt: null,
+      fallbackPhone: '', fallbackName: '',
       addedIceKeys: new Set(), pendingCallMode: 'audio'
     };
 
@@ -1655,6 +1705,19 @@
       return String(u?.loginId || '').trim();
     }
 
+    function normalizePhoneDisplay(raw) {
+      return String(raw || '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[ー―−‐]/g, '-').trim();
+    }
+
+    function getPhoneTelHref(raw) {
+      const cleaned = normalizePhoneDisplay(raw).replace(/[^0-9+*#]/g, '');
+      return cleaned.length >= 6 ? ('tel:' + cleaned) : '';
+    }
+
+    function getUserPhone(u) {
+      return normalizePhoneDisplay(u?.phone || '');
+    }
+
     function validateLoginIdValue(rawId, excludeUid = null) {
       const trimmed = String(rawId || '').trim();
       if (!trimmed) return { ok: false, msg: 'ログインIDを入力してください。' };
@@ -1829,7 +1892,7 @@
        ========================================================================= */
     let audioCtx = null;
     function playTone(type = 'msg') {
-      if (!state.settings?.soundOn && type !== 'ring') return;
+      if (!state.settings?.soundOn && type !== 'ring' && type !== 'ringback') return;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
@@ -1839,18 +1902,42 @@
         const beep = (freq, start, dur, vol = 0.14, wave = 'sine') => {
           const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
           osc.type = wave; osc.frequency.setValueAtTime(freq, now + start);
-          g.gain.setValueAtTime(vol, now + start);
-          g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          g.gain.setValueAtTime(0.0001, now + start);
+          g.gain.linearRampToValueAtTime(vol, now + start + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
           osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(now + start); osc.stop(now + start + dur);
+          osc.start(now + start); osc.stop(now + start + dur + 0.02);
         };
-        if (type === 'msg') { beep(880, 0, 0.12); beep(1174, 0.1, 0.16); }
-        else if (type === 'urgent' || type === 'bot') {
+        if (type === 'msg') {
+          beep(880, 0, 0.12); beep(1174, 0.1, 0.16);
+        } else if (type === 'urgent' || type === 'bot') {
           beep(980, 0, 0.14, 0.2, 'triangle'); beep(740, 0.16, 0.14, 0.2, 'triangle'); beep(980, 0.32, 0.2, 0.2, 'triangle');
         } else if (type === 'ring') {
-          beep(659, 0, 0.25, 0.18); beep(880, 0.28, 0.3, 0.18);
+          // 携帯電話らしい明るいポリフォニック着信メロディ（外部音声不要）
+          const notes = [
+            [783.99, 0.00, 0.18, 0.16], [987.77, 0.13, 0.18, 0.16],
+            [1174.66, 0.26, 0.22, 0.18], [1567.98, 0.42, 0.34, 0.17],
+            [1318.51, 0.72, 0.18, 0.15], [1174.66, 0.88, 0.18, 0.15],
+            [987.77, 1.04, 0.22, 0.16], [1567.98, 1.24, 0.42, 0.18]
+          ];
+          notes.forEach(([f, st, d, v]) => {
+            beep(f, st, d, v, 'triangle');
+            beep(f * 2, st, d * 0.7, v * 0.28, 'sine');
+          });
+          // 優しいコードパッド
+          beep(392.00, 0.00, 0.70, 0.06, 'sine');
+          beep(587.33, 0.72, 0.90, 0.06, 'sine');
+        } else if (type === 'ringback') {
+          // 発信側の呼び出し音（日本式プルルル…に近いトーン）
+          beep(400, 0.0, 0.95, 0.07, 'sine');
+          beep(416, 0.0, 0.95, 0.05, 'sine');
         }
       } catch (e) {}
+    }
+
+    function testRingtoneMelody() {
+      playTone('ring');
+      showToast('🎵 着信メロディを再生しました（アプリ表示中の着信音です）');
     }
 
     /* =========================================================================
@@ -1905,6 +1992,12 @@
         updateAdminPendingBadge();
         updateAccountAlertBadge();
         renderRoomList();
+        if (pendingOpenCallId) {
+          const fastCid = pendingOpenCallId;
+          const fastRid = pendingOpenRoomId || '';
+          pendingOpenCallId = null;
+          openIncomingCallById(fastCid, fastRid);
+        }
         syncLightweightRoomsAndTask(false).then(() => {
           initialLoadDone = true;
           const refreshed = currentUser();
@@ -1924,6 +2017,11 @@
             const rid = pendingOpenRoomId;
             pendingOpenRoomId = null;
             openRoom(rid);
+          }
+          if (pendingOpenCallId) {
+            const cid = pendingOpenCallId;
+            pendingOpenCallId = null;
+            openIncomingCallById(cid, state.activeRoomId || '');
           }
           if (refreshed && refreshed.mustChangePw === true && mustChangeModalShownForUid !== refreshed.id) {
             mustChangeModalShownForUid = refreshed.id;
@@ -2115,6 +2213,7 @@
       const name = document.getElementById('applyName').value.trim();
       const company = document.getElementById('applyCompany').value.trim();
       const rawLoginId = document.getElementById('applyId').value.trim();
+      const applyPhone = normalizePhoneDisplay(document.getElementById('applyPhone')?.value || '');
       const pass = document.getElementById('applyPass').value;
       const passConfirm = document.getElementById('applyPassConfirm').value;
 
@@ -2145,6 +2244,7 @@
         invitedUnset.passHash = pwHash;
         invitedUnset.mustChangePw = false;
         if (!invitedUnset.company && company) invitedUnset.company = company;
+        if (applyPhone) invitedUnset.phone = applyPhone;
         invitedUnset.updatedAt = now;
 
         await enqueueOrSend(`chat/users/${invitedUnset.id}`, 'PATCH', {
@@ -2153,6 +2253,7 @@
           passHash: pwHash,
           mustChangePw: false,
           company: invitedUnset.company || company,
+          phone: invitedUnset.phone || applyPhone || '',
           updatedAt: now
         });
 
@@ -2192,7 +2293,7 @@
         normalizeLoginId(t.loginId) === normId || t.id === uid || t.name === name
       );
       const userObj = {
-        id: uid, loginId: rawLoginId, name, company,
+        id: uid, loginId: rawLoginId, name, company, phone: applyPhone,
         passHash: pwHash, mustChangePw: false,
         role: 'user', status: 'pending', groupTag: 'staff',
         taskUserId: matchedTask ? matchedTask.id : null, createdAt: now, updatedAt: now
@@ -2281,6 +2382,7 @@
 
       document.getElementById('accDisplayName').value = u.name || '';
       document.getElementById('accLoginId').value = getUserLoginId(u);
+      document.getElementById('accPhone').value = getUserPhone(u);
       document.getElementById('accNewPass').value = '';
       document.getElementById('accNewPassConfirm').value = '';
       document.getElementById('accNewPassLabel').textContent = needPw
@@ -2299,6 +2401,7 @@
       const freshUser = state.chatUsers.find(x => x.id === u.id) || u;
       const newName = document.getElementById('accDisplayName').value.trim();
       const rawLoginId = document.getElementById('accLoginId').value.trim();
+      const newPhone = normalizePhoneDisplay(document.getElementById('accPhone').value);
       const newPw = document.getElementById('accNewPass').value;
       const newPwConfirm = document.getElementById('accNewPassConfirm').value;
 
@@ -2320,6 +2423,7 @@
       const patch = {
         name: newName,
         loginId: idCheck.value,
+        phone: newPhone,
         updatedAt: now
       };
       if (newPw) {
@@ -3040,9 +3144,12 @@
               <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
               <div style="flex:1; min-width:0;">
                 <div style="font-weight:900;">${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${esc(u.company || '-')}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${esc(u.company || '-')}${getUserPhone(u) ? ` ／ 📱 ${esc(getUserPhone(u))}` : ''}</div>
               </div>
-              <span class="btn btn-gold btn-xs">トーク</span>
+              <div style="display:flex; gap:5px; align-items:center;">
+                ${getPhoneTelHref(u.phone) ? `<a href="${getPhoneTelHref(u.phone)}" class="btn btn-tel btn-xs" onclick="event.stopPropagation()">📱 携帯</a>` : ''}
+                <span class="btn btn-gold btn-xs">トーク</span>
+              </div>
             </div>
           `;
         }).join('');
@@ -3093,9 +3200,12 @@
             <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
             <div style="flex:1; min-width:0;">
               <div style="font-weight:900; font-size:0.86rem;">${u.role === 'admin' ? '👑 ' : ''}${esc(u.name)} <span class="badge ${tag.cls}">${tag.label}</span></div>
-              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(u.company || '-')}${getUserPhone(u) ? ` ／ 📱 ${esc(getUserPhone(u))}` : ''}</div>
             </div>
-            ${canKick ? `<button type="button" class="btn btn-danger btn-xs" onclick="removeMemberFromRoom('${u.id}')">外す</button>` : ''}
+            <div style="display:flex; gap:5px; align-items:center;">
+              ${(u.id !== state.currentUserId && getPhoneTelHref(u.phone)) ? `<a href="${getPhoneTelHref(u.phone)}" class="btn btn-tel btn-xs">📱 携帯</a>` : ''}
+              ${canKick ? `<button type="button" class="btn btn-danger btn-xs" onclick="removeMemberFromRoom('${u.id}')">外す</button>` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -3197,6 +3307,24 @@
       document.getElementById('chatRoomSub').textContent = sub;
       document.getElementById('btnRoomMembers').classList.toggle('hidden', room.type === 'dm');
       document.getElementById('btnCameraLaunch').classList.toggle('hidden', room.type !== 'project');
+
+      const directTelEl = document.getElementById('btnDirectTel');
+      if (directTelEl) {
+        let telHref = '';
+        if (room.type === 'dm') {
+          const me = currentUser();
+          const otherId = (room.members || []).find(id => id !== me?.id);
+          const other = state.chatUsers.find(u => u.id === otherId);
+          telHref = getPhoneTelHref(other?.phone);
+        }
+        if (telHref) {
+          directTelEl.href = telHref;
+          directTelEl.classList.remove('hidden');
+        } else {
+          directTelEl.href = '#';
+          directTelEl.classList.add('hidden');
+        }
+      }
 
       const schedBanner = document.getElementById('todayScheduleBanner');
       if (room.type === 'project') {
@@ -3862,13 +3990,22 @@
       if (others.length === 1) { initiateOutgoingCall(others[0], mode, room); return; }
       callState.pendingCallMode = mode;
       document.getElementById('callTargetTitle').textContent = mode === 'video' ? '📹 テレビ電話する相手を選択' : '📞 音声通話する相手を選択';
-      document.getElementById('callTargetList').innerHTML = others.map(u => `
-        <div class="member-card" onclick="pickCallTarget('${u.id}')">
-          <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
-          <div style="flex:1;"><div style="font-weight:900;">${esc(u.name)}</div><div style="font-size:0.75rem; color:var(--text-muted);">${esc(u.company || '-')}</div></div>
-          <span class="btn btn-gold btn-xs">${mode === 'video' ? '📹 発信' : '📞 発信'}</span>
-        </div>
-      `).join('');
+      document.getElementById('callTargetList').innerHTML = others.map(u => {
+        const telHref = getPhoneTelHref(u.phone);
+        return `
+          <div class="member-card" onclick="pickCallTarget('${u.id}')">
+            <div class="member-avatar">${esc(u.name.slice(0, 1))}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:900;">${esc(u.name)}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${esc(u.company || '-')}${getUserPhone(u) ? ` ／ 📱 ${esc(getUserPhone(u))}` : ''}</div>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              ${telHref ? `<a href="${telHref}" class="btn btn-tel btn-xs" onclick="event.stopPropagation()">📱 携帯</a>` : ''}
+              <span class="btn btn-gold btn-xs">${mode === 'video' ? '📹 発信' : '📞 発信'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
       document.getElementById('callTargetModal').classList.remove('hidden');
     }
 
@@ -3913,9 +4050,30 @@
       return pc;
     }
 
+    function sendCallRingPush(targetId, me, mode, room, callId, attemptNum, maxAttempts) {
+      const modeLabel = mode === 'video' ? 'テレビ電話' : '音声通話';
+      const suffix = attemptNum === 1
+        ? 'タップしてすぐ応答できます'
+        : (attemptNum >= maxAttempts ? `最終呼び出し（${attemptNum}/${maxAttempts}回目）・タップして応答` : `呼び出し中（${attemptNum}/${maxAttempts}回目）・タップして応答`);
+      sendRemotePushNotification({
+        targetUserIds: [targetId],
+        excludeUserId: me.id,
+        title: `${mode === 'video' ? '📹' : '📞'}【着信中】${me.name}さんから${modeLabel}`,
+        body: suffix,
+        roomId: room.id,
+        callId: callId,
+        callMode: mode,
+        urgent: true,
+        tag: `call-${callId}-${attemptNum}`,
+        badge: 1
+      });
+    }
+
     async function initiateOutgoingCall(target, mode, room) {
       const me = currentUser();
       callState.facingMode = 'user'; callState.muted = false; callState.camOff = false; callState.addedIceKeys.clear();
+      callState.fallbackPhone = getUserPhone(target);
+      callState.fallbackName = target.name || '';
       try { await setupLocalMedia(mode); }
       catch (err) { showToast('マイク/カメラの許可が必要です：' + err.message, true); return; }
 
@@ -3933,20 +4091,35 @@
       callState.activeCallId = callId;
       callState.callObj = callObj;
 
-      showCallOverlay(target.name, mode, '呼び出し中...', false);
-      await fbFetch(`chat/calls/${callId}`, 'PUT', callObj);
-      sendRemotePushNotification({
-        targetUserIds: [target.id],
-        excludeUserId: me.id,
-        title: mode === 'video' ? '📹 HIROtalk テレビ電話着信' : '📞 HIROtalk 音声通話着信',
-        body: `${me.name}さんから${mode === 'video' ? 'テレビ電話' : '着信'}です！タップして応答してください。`,
-        roomId: room.id,
-        urgent: true,
-        tag: `call-${callId}`,
-        badge: 1
+      const maxPushAttempts = 4;
+      let pushAttempt = 1;
+      showCallOverlay(target.name, mode, '呼び出し中...（着信通知 1/4回目）', false, {
+        subNote: `トーク：${getRoomDisplayName(room)}`,
+        fallbackPhone: callState.fallbackPhone
       });
+      await fbFetch(`chat/calls/${callId}`, 'PUT', callObj);
+      sendCallRingPush(target.id, me, mode, room, callId, pushAttempt, maxPushAttempts);
 
-      callState.ringInt = setInterval(() => playTone('ring'), 2800);
+      // 応答されるまで約5.5秒おきに最大3回の追いプッシュ（計4回）で着信に気づかせる
+      callState.pushRetryInt = setInterval(() => {
+        if (!callState.activeCallId || callState.activeCallId !== callId) {
+          clearInterval(callState.pushRetryInt); callState.pushRetryInt = null;
+          return;
+        }
+        pushAttempt++;
+        if (pushAttempt > maxPushAttempts) {
+          clearInterval(callState.pushRetryInt); callState.pushRetryInt = null;
+          return;
+        }
+        sendCallRingPush(target.id, me, mode, room, callId, pushAttempt, maxPushAttempts);
+        const stEl = document.getElementById('callStatusText');
+        if (stEl && stEl.textContent.startsWith('呼び出し中')) {
+          stEl.textContent = `呼び出し中...（着信通知 ${pushAttempt}/${maxPushAttempts}回目）`;
+        }
+      }, 5500);
+
+      playTone('ringback');
+      callState.ringInt = setInterval(() => playTone('ringback'), 3000);
       callState.pollInt = setInterval(async () => {
         const res = await fbFetch(`chat/calls/${callId}`, 'GET');
         if (!res.ok || !res.data) return;
@@ -3956,7 +4129,10 @@
           cleanupCall(); return;
         }
         if (cur.answer && pc.signalingState !== 'stable') {
-          clearInterval(callState.ringInt); callState.ringInt = null;
+          if (callState.ringInt) { clearInterval(callState.ringInt); callState.ringInt = null; }
+          if (callState.pushRetryInt) { clearInterval(callState.pushRetryInt); callState.pushRetryInt = null; }
+          document.getElementById('callFallbackTelWrap')?.classList.add('hidden');
+          document.getElementById('callAvatarBadge')?.classList.remove('call-ringing-pulse');
           await pc.setRemoteDescription(new RTCSessionDescription(cur.answer));
           document.getElementById('callStatusText').textContent = '接続中...';
         }
@@ -3964,24 +4140,36 @@
       }, 1200);
     }
 
+    async function switchCallToCellular() {
+      const telHref = getPhoneTelHref(callState.fallbackPhone);
+      if (!telHref) { showToast('相手の携帯電話番号が登録されていません。', true); return; }
+      const c = callState.callObj;
+      if (c) {
+        fbFetch(`chat/calls/${c.id}/status`, 'PUT', 'ended').catch(() => {});
+        postSystemMessage(c.roomId, `📱 ${c.callerName}さんが携帯電話発信へ切り替えました`).catch(() => {});
+      }
+      cleanupCall();
+      window.location.href = telHref;
+    }
+
     async function pollCallsOnly() {
       const res = await fbFetch('chat/calls', 'GET');
       if (res.ok && res.data) checkIncomingCallsFromMap(res.data);
     }
 
-    function checkIncomingCallsFromMap(callsMap) {
-      const me = currentUser();
-      if (!me || callState.activeCallId) return;
-      const now = Date.now();
-      const incoming = Object.values(callsMap || {}).find(c =>
-        c && c.calleeId === me.id && c.status === 'ringing' && (now - (c.createdAt || 0)) < 60000
-      );
-      if (!incoming) return;
+    function presentIncomingCall(incoming) {
+      if (!incoming || callState.activeCallId) return;
       callState.activeCallId = incoming.id;
       callState.callObj = incoming;
-      showCallOverlay(incoming.callerName, incoming.mode, `${incoming.mode === 'video' ? '📹 テレビ電話' : '📞 音声通話'}の着信中...`, true);
+      showCallOverlay(
+        incoming.callerName || '着信',
+        incoming.mode || 'audio',
+        `${incoming.mode === 'video' ? '📹 テレビ電話' : '📞 音声通話'}の着信中...`,
+        true,
+        { subNote: incoming.roomName ? `トーク：${incoming.roomName}（タップして応答）` : '下の緑ボタンを押して応答してください' }
+      );
       playTone('ring');
-      callState.ringInt = setInterval(() => playTone('ring'), 2200);
+      callState.ringInt = setInterval(() => playTone('ring'), 2400);
 
       callState.pollInt = setInterval(async () => {
         const res = await fbFetch(`chat/calls/${incoming.id}`, 'GET');
@@ -3990,6 +4178,43 @@
           cleanupCall();
         }
       }, 1500);
+    }
+
+    async function openIncomingCallById(callId, roomId = '') {
+      if (!callId) return;
+      try {
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('call');
+        history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search);
+      } catch (e) {}
+
+      if (callState.activeCallId === callId) return;
+      const me = currentUser();
+      if (!me || !navigator.onLine) return;
+
+      const res = await fbFetch(`chat/calls/${callId}`, 'GET');
+      const c = res.ok ? res.data : null;
+      const age = c ? (Date.now() - (c.createdAt || 0)) : 999999;
+
+      if (c && c.calleeId === me.id && c.status === 'ringing' && age < 90000) {
+        if (c.roomId && state.rooms[c.roomId]) openRoom(c.roomId);
+        presentIncomingCall(c);
+      } else {
+        const targetRoomId = c?.roomId || roomId;
+        if (targetRoomId && state.rooms[targetRoomId]) openRoom(targetRoomId);
+        showToast('📵 不在着信（この呼び出しはすでに終了しています）');
+      }
+    }
+
+    function checkIncomingCallsFromMap(callsMap) {
+      const me = currentUser();
+      if (!me || callState.activeCallId) return;
+      const now = Date.now();
+      const incoming = Object.values(callsMap || {}).find(c =>
+        c && c.calleeId === me.id && c.status === 'ringing' && (now - (c.createdAt || 0)) < 90000
+      );
+      if (!incoming) return;
+      presentIncomingCall(incoming);
     }
 
     async function acceptIncomingCall() {
@@ -4054,10 +4279,24 @@
       cleanupCall();
     }
 
-    function showCallOverlay(peerName, mode, statusText, isIncoming) {
+    function showCallOverlay(peerName, mode, statusText, isIncoming, opts = {}) {
       document.getElementById('callModeBadge').textContent = mode === 'video' ? '📹 テレビ電話' : '📞 音声通話';
       document.getElementById('callPeerName').textContent = peerName;
       document.getElementById('callStatusText').textContent = statusText;
+      const subEl = document.getElementById('callSubNote');
+      if (subEl) subEl.textContent = opts.subNote || '';
+      const avLabel = document.getElementById('callAvatarLabel');
+      if (avLabel) avLabel.textContent = isIncoming ? '着信中… 下のボタンで応答' : '呼び出し中…';
+      document.getElementById('callAvatarBadge')?.classList.add('call-ringing-pulse');
+
+      const fbWrap = document.getElementById('callFallbackTelWrap');
+      const fbBtn = document.getElementById('btnCallFallbackTel');
+      const hasTel = !isIncoming && Boolean(getPhoneTelHref(opts.fallbackPhone));
+      if (fbWrap && fbBtn) {
+        fbWrap.classList.toggle('hidden', !hasTel);
+        if (hasTel) fbBtn.textContent = `📱 出ない場合は携帯電話でかける（${opts.fallbackPhone}）`;
+      }
+
       document.getElementById('callIncomingControls').classList.toggle('hidden', !isIncoming);
       document.getElementById('callActiveControls').classList.toggle('hidden', isIncoming);
       document.getElementById('btnCallCam').classList.toggle('hidden', mode !== 'video');
@@ -4067,6 +4306,12 @@
 
     function startCallTimer() {
       if (callState.timerInt) return;
+      if (callState.pushRetryInt) { clearInterval(callState.pushRetryInt); callState.pushRetryInt = null; }
+      if (callState.ringInt) { clearInterval(callState.ringInt); callState.ringInt = null; }
+      document.getElementById('callAvatarBadge')?.classList.remove('call-ringing-pulse');
+      document.getElementById('callFallbackTelWrap')?.classList.add('hidden');
+      const avLabel = document.getElementById('callAvatarLabel');
+      if (avLabel) avLabel.textContent = '通話接続中';
       let sec = 0;
       callState.timerInt = setInterval(() => {
         sec++;
@@ -4105,12 +4350,14 @@
       if (callState.ringInt) clearInterval(callState.ringInt);
       if (callState.pollInt) clearInterval(callState.pollInt);
       if (callState.timerInt) clearInterval(callState.timerInt);
+      if (callState.pushRetryInt) clearInterval(callState.pushRetryInt);
       if (callState.pc) { try { callState.pc.close(); } catch (e) {} }
       if (callState.localStream) callState.localStream.getTracks().forEach(t => t.stop());
       document.getElementById('remoteVideo').srcObject = null;
       document.getElementById('localVideo').srcObject = null;
+      document.getElementById('callFallbackTelWrap')?.classList.add('hidden');
       document.getElementById('callOverlay').classList.add('hidden');
-      callState = { ...callState, activeCallId: null, callObj: null, pc: null, localStream: null, ringInt: null, pollInt: null, timerInt: null, addedIceKeys: new Set() };
+      callState = { ...callState, activeCallId: null, callObj: null, pc: null, localStream: null, ringInt: null, pollInt: null, timerInt: null, pushRetryInt: null, fallbackPhone: '', fallbackName: '', addedIceKeys: new Set() };
     }
 
     /* =========================================================================
@@ -4193,11 +4440,11 @@
                 ${pwBadge}
               </div>
               <div style="font-size:0.74rem; color:var(--text-muted); margin-top:3px;">
-                ${esc(u.company || '-')} ／ ログインID: <strong style="color:var(--gold-400);">${esc(lid || '未設定')}</strong>
+                ${esc(u.company || '-')} ／ ログインID: <strong style="color:var(--gold-400);">${esc(lid || '未設定')}</strong>${getUserPhone(u) ? ` ／ 📱 ${esc(getUserPhone(u))}` : ''}
               </div>
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn btn-navy btn-xs" onclick="openAdminResetPwModal('${u.id}')">🔑 PW再設定</button>
+              <button type="button" class="btn btn-navy btn-xs" onclick="openAdminResetPwModal('${u.id}')">🔑 PW・電話</button>
               ${!isMe ? `
                 <select class="select" style="width:auto; min-height:30px; font-size:0.74rem; padding:2px 6px;" onchange="changeUserTag('${u.id}', this.value)">
                   <option value="staff" ${u.groupTag === 'staff' ? 'selected' : ''}>🏢 社内</option>
@@ -4294,6 +4541,7 @@
       document.getElementById('resetPwTargetInfo').innerHTML =
         `<strong>${u.role === 'admin' ? '👑 ' : '👷 '}${esc(u.name)}</strong>（${esc(u.company || '-')}）<br/>現在状態：${pwState} ／ 固有ID：${esc(u.id)}`;
       document.getElementById('resetPwLoginId').value = getUserLoginId(u);
+      document.getElementById('resetPwPhone').value = getUserPhone(u);
       document.getElementById('resetPwTempInput').value = generateUnambiguousTempPw(6);
       document.getElementById('resetPwResultBox').classList.add('hidden');
       document.getElementById('resetPwLineText').value = '';
@@ -4318,8 +4566,10 @@
 
       const now = Date.now();
       const h = await hashPassword(tempPw);
+      const newPhone = normalizePhoneDisplay(document.getElementById('resetPwPhone')?.value || '');
       const patch = {
         loginId: idCheck.value,
+        phone: newPhone,
         pwHash: h,
         passHash: h,
         mustChangePw: true,
@@ -4352,6 +4602,22 @@
       renderAdminLists();
       updateAccountAlertBadge();
       showToast(`🔑 ${target.name} さんの仮パスワードを発行しました！`);
+    }
+
+    async function saveAdminMemberPhoneOnly() {
+      if (!isAdmin()) return;
+      const uid = document.getElementById('resetPwTargetUid').value;
+      const target = state.chatUsers.find(x => x.id === uid);
+      if (!target) return;
+      const newPhone = normalizePhoneDisplay(document.getElementById('resetPwPhone')?.value || '');
+      const now = Date.now();
+      const patch = { phone: newPhone, updatedAt: now };
+      Object.assign(target, patch);
+      await saveCoreState();
+      await enqueueOrSend(`chat/users/${target.id}`, 'PATCH', patch);
+      renderAdminLists();
+      if (state.activeRoomId) renderChatHeader();
+      showToast(`📱 ${target.name} さんの携帯電話番号を保存しました！`);
     }
 
     async function copyResetPwLineText() {
@@ -4556,6 +4822,14 @@
       try {
         swRegistration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
         navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data?.type === 'OPEN_CALL' && event.data.callId) {
+            if (currentUser()) openIncomingCallById(event.data.callId, event.data.roomId || '');
+            else {
+              pendingOpenCallId = event.data.callId;
+              if (event.data.roomId) pendingOpenRoomId = event.data.roomId;
+            }
+            return;
+          }
           if (event.data?.type === 'OPEN_ROOM' && event.data.roomId) {
             if (state.rooms[event.data.roomId]) openRoom(event.data.roomId);
             else pendingOpenRoomId = event.data.roomId;
