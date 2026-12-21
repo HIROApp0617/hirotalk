@@ -5131,8 +5131,51 @@
   }
   .hq-title-wrap { min-width: 0; flex: 1; }
   .hq-title { font-size: 1rem; font-weight: 900; color: #F3D57A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hq-sub { font-size: 0.72rem; color: #9BB0CF; font-weight: 700; margin-top: 2px; }
+  .hq-sub { font-size: 0.72rem; color: #9BB0CF; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hq-head-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* 案件別スレッドバー */
+  .hq-threads-bar {
+    background: #0A1628;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+  .hq-thread-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: #132542;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #9BB0CF;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hq-thread-pill.active {
+    background: linear-gradient(135deg, #F3D57A, #D4AF37);
+    color: #060E1C;
+    border-color: #F3D57A;
+  }
+  .hq-thread-pill.add-btn {
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px dashed #D4AF37;
+    color: #F3D57A;
+  }
+  .hq-thread-del {
+    margin-left: 2px;
+    font-size: 0.72rem;
+    opacity: 0.78;
+    padding: 0 2px;
+  }
 
   .hq-settings {
     background: #0E1D34;
@@ -5181,9 +5224,9 @@
     gap: 10px;
     background: radial-gradient(circle at top center, rgba(27, 50, 88, 0.4), #060E1C 72%);
   }
-  .hq-msg { display: flex; flex-direction: column; max-width: 88%; }
-  .hq-msg.me { align-self: flex-end; align-items: flex-end; }
-  .hq-msg.ai, .hq-msg.err { align-self: flex-start; align-items: flex-start; }
+  .hq-msg { display: flex; flex-direction: column; max-width: 88%; min-width: 0; }
+  .hq-msg.me { align-self: flex-end; align-items: flex-end; max-width: 86%; }
+  .hq-msg.ai, .hq-msg.err { align-self: flex-start; align-items: flex-start; max-width: 96%; }
   .hq-sender { font-size: 0.7rem; font-weight: 800; color: #F3D57A; margin: 0 0 3px 4px; }
   .hq-bubble {
     padding: 10px 12px;
@@ -5202,7 +5245,147 @@
     background: #132542;
     border: 1.5px solid rgba(212, 175, 55, 0.5);
     color: #FFFFFF;
+    max-width: 100%;
   }
+  .hq-msg.ai .hq-bubble.hq-md {
+    white-space: normal;
+    line-height: 1.62;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .hq-md p { margin: 0 0 8px 0; }
+  .hq-md p:last-child { margin-bottom: 0; }
+  .hq-md strong { color: #F3D57A; font-weight: 900; }
+  .hq-md em { font-style: italic; color: #E2E8F0; }
+  .hq-md h1, .hq-md h2, .hq-md h3, .hq-md h4 {
+    color: #F3D57A;
+    font-weight: 900;
+    line-height: 1.35;
+    margin: 12px 0 6px 0;
+  }
+  .hq-md h1:first-child, .hq-md h2:first-child, .hq-md h3:first-child, .hq-md h4:first-child { margin-top: 0; }
+  .hq-md h1 { font-size: 1.08rem; border-bottom: 1.5px solid rgba(212, 175, 55, 0.55); padding-bottom: 4px; }
+  .hq-md h2 { font-size: 1.01rem; border-bottom: 1px solid rgba(212, 175, 55, 0.35); padding-bottom: 3px; }
+  .hq-md h3 { font-size: 0.94rem; }
+  .hq-md h4 { font-size: 0.89rem; }
+  .hq-md ul, .hq-md ol { margin: 4px 0 8px 18px; padding: 0; }
+  .hq-md ul:last-child, .hq-md ol:last-child { margin-bottom: 0; }
+  .hq-md li { margin: 3px 0; }
+  .hq-md hr { border: none; border-top: 1px solid rgba(212, 175, 55, 0.38); margin: 10px 0; }
+  .hq-md blockquote {
+    margin: 6px 0 8px 0;
+    padding: 6px 10px;
+    border-left: 3px solid #D4AF37;
+    background: rgba(6, 14, 28, 0.5);
+    border-radius: 0 8px 8px 0;
+    color: #E2E8F0;
+  }
+  .hq-md code.hq-md-code {
+    background: rgba(6, 14, 28, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    color: #F3D57A;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82em;
+  }
+  .hq-md pre.hq-md-pre {
+    margin: 6px 0 8px 0;
+    padding: 9px 11px;
+    background: #060E1C;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 9px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    white-space: pre;
+    color: #E2E8F0;
+  }
+  .hq-md a { color: #93C5FD; text-decoration: underline; word-break: break-all; }
+  .hq-md-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 8px 0;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 10px;
+    background: #0A1628;
+  }
+  .hq-md-table-wrap:last-child { margin-bottom: 0; }
+  .hq-md table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .hq-md th, .hq-md td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+    vertical-align: top;
+    word-break: break-word;
+    min-width: 96px;
+  }
+  .hq-md th:last-child, .hq-md td:last-child { border-right: none; }
+  .hq-md tr:last-child td { border-bottom: none; }
+  .hq-md thead th {
+    background: #060E1C;
+    color: #F3D57A;
+    font-weight: 900;
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.55);
+    white-space: nowrap;
+  }
+  .hq-md tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+
+  /* メッセージ内添付表示 */
+  .hq-att-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .hq-att-img-wrap {
+    max-width: 220px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(6, 14, 28, 0.35);
+    border: 1px solid rgba(6, 14, 28, 0.35);
+    cursor: pointer;
+  }
+  .hq-att-img-wrap img {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+  }
+  .hq-att-file-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: rgba(6, 14, 28, 0.22);
+    border: 1px solid rgba(6, 14, 28, 0.3);
+    font-size: 0.78rem;
+  }
+  .hq-msg.ai .hq-att-file-card {
+    background: rgba(6, 14, 28, 0.55);
+    border-color: rgba(212, 175, 55, 0.35);
+  }
+  .hq-att-file-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .hq-msg.err .hq-bubble {
     background: #450A0A;
     border: 1.5px solid #EF4444;
@@ -5210,25 +5393,113 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.76rem;
   }
-  .hq-meta-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.68rem; color: #9BB0CF; }
+  .hq-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    font-size: 0.68rem;
+    color: #9BB0CF;
+  }
   .hq-mini-btn {
     padding: 3px 8px;
     border-radius: 999px;
-    font-size: 0.68rem;
+    font-size: 0.69rem;
     font-weight: 800;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #F4F7FC;
   }
+  .hq-mini-btn.gold {
+    background: rgba(212, 175, 55, 0.18);
+    border-color: rgba(212, 175, 55, 0.55);
+    color: #F3D57A;
+  }
+  .hq-mini-btn:active { opacity: 0.75; }
 
-  .hq-composer {
+  /* 送信前添付プレビューバー */
+  .hq-attach-bar {
+    background: #0E1D34;
+    border-top: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 6px 10px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+  .hq-attach-bar.hidden { display: none !important; }
+  .hq-att-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    background: #060E1C;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    font-size: 0.74rem;
+    color: #F4F7FC;
+    max-width: 220px;
+    flex-shrink: 0;
+  }
+  .hq-att-chip img {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .hq-att-chip-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 700;
+  }
+
+  .hq-composer-wrap {
     background: #0A1628;
     border-top: 1.5px solid rgba(212, 175, 55, 0.38);
-    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .hq-composer-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hq-tool-btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 9px;
+    background: #132542;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: #F4F7FC;
+    font-size: 0.76rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .hq-tool-btn.gold {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: #D4AF37;
+    color: #F3D57A;
+  }
+  .hq-tool-btn.rec {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: #EF4444;
+    color: #FECACA;
+  }
+  .hq-composer-row {
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    flex-shrink: 0;
   }
   .hq-textarea {
     flex: 1;
@@ -5244,6 +5515,23 @@
     resize: none;
   }
   .hq-textarea:focus { outline: none; border-color: #F3D57A; }
+
+  /* 司令室専用サブモーダル（#hqModalより前面） */
+  .hq-submodal-bg {
+    position: fixed;
+    top: var(--vvt, 0px);
+    left: 0;
+    right: 0;
+    height: var(--vvh, 100dvh);
+    z-index: 95;
+    background: rgba(3, 7, 18, 0.86);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: max(60px, calc(env(safe-area-inset-top, 0px) + 14px)) 10px max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  }
+  @media (min-width: 720px) { .hq-submodal-bg { align-items: center; } }
+  .hq-submodal-bg.hidden { display: none !important; }
 </style>
 
 <div id="hqModal" class="hidden" role="dialog" aria-label="秘密司令室 HIRO_AI_WORLD">
@@ -5258,7 +5546,13 @@
     </div>
   </div>
 
+  <!-- 案件別スレッド切替バー -->
+  <div id="hqThreadsBar" class="hq-threads-bar"></div>
+
   <div id="hqSettingsPanel" class="hq-settings hidden">
+    <div style="font-size:0.72rem; color:#9BB0CF; font-weight:700;">
+      秘密司令室 v2.0（案件別スレッド・音声入力・写真/PDF添付・タスク/トーク即展開）
+    </div>
     <div>
       <label class="hq-label" for="hqWorkerUrlInput">中継Worker URL（/chat まで・PC/iPhone自動同期）</label>
       <input id="hqWorkerUrlInput" class="hq-input" type="url" autocapitalize="none" autocorrect="off" />
@@ -5283,17 +5577,160 @@
     <div class="hq-set-row">
       <button type="button" class="btn btn-gold btn-sm" id="hqSaveSetBtn">💾 設定保存</button>
       <button type="button" class="btn btn-navy btn-sm" id="hqHealthBtn">🩺 疎通テスト(GET)</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="hqNewSessionBtn">🔄 会話リセット</button>
-      <button type="button" class="btn btn-danger btn-sm" id="hqClearHistBtn">🗑 履歴消去</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="hqNewSessionBtn">🔄 この案件の記憶リセット</button>
+      <button type="button" class="btn btn-danger btn-sm" id="hqClearHistBtn">🗑 この案件の履歴消去</button>
     </div>
     <div id="hqHealthOut" class="hq-health-box hidden"></div>
   </div>
 
   <div id="hqMessagesEl" class="hq-messages"></div>
 
-  <div class="hq-composer">
-    <textarea id="hqInput" class="hq-textarea" rows="1" placeholder="HIRO_AI_WORLDへ指示・質問を入力..."></textarea>
-    <button type="button" id="hqSendBtn" class="btn btn-gold" style="min-height:44px; padding:0 16px;">送信</button>
+  <!-- 添付プレビューバー -->
+  <div id="hqAttachBar" class="hq-attach-bar hidden"></div>
+
+  <div class="hq-composer-wrap">
+    <div class="hq-composer-tools">
+      <label class="hq-tool-btn gold" title="現場写真を添付（自動圧縮）">
+        📷 写真
+        <input type="file" id="hqPhotoInput" accept="image/*" multiple class="hidden" />
+      </label>
+      <label class="hq-tool-btn" title="PDF・見積書・テキスト等を添付（4.5MBまで）">
+        📎 PDF・ファイル
+        <input type="file" id="hqFileInput" accept=".pdf,.txt,.csv,.json,.md,.doc,.docx,.xls,.xlsx,image/*,application/pdf,text/*" multiple class="hidden" />
+      </label>
+      <button type="button" id="hqVoiceBtn" class="hq-tool-btn" title="音声で司令を入力">🎤 音声入力</button>
+      <span id="hqThreadHint" style="font-size:0.7rem; color:#9BB0CF; margin-left:auto; font-weight:700;"></span>
+    </div>
+    <div class="hq-composer-row">
+      <textarea id="hqInput" class="hq-textarea" rows="1" placeholder="HIRO_AI_WORLDへ指示・質問を入力..."></textarea>
+      <button type="button" id="hqSendBtn" class="btn btn-gold" style="min-height:44px; padding:0 16px;">送信</button>
+    </div>
+  </div>
+</div>
+
+<!-- 司令室 → HIROタスク登録モーダル -->
+<div id="hqToTaskModal" class="hq-submodal-bg hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>📝 司令室の決定案をHIROタスクへ登録</h3>
+      <button type="button" class="modal-x" id="hqToTaskCloseX">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="field-label" for="hqTtProject">登録先の工事（HIROタスク）</label>
+        <select id="hqTtProject" class="select"></select>
+      </div>
+      <div>
+        <label class="field-label" for="hqTtTitle">タスク内容（必須）</label>
+        <input id="hqTtTitle" class="input" required />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label class="field-label" for="hqTtDue">期限日</label><input id="hqTtDue" type="date" class="input" /></div>
+        <div><label class="field-label" for="hqTtAssignee">担当者</label><input id="hqTtAssignee" class="input" /></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px;">
+        <div>
+          <label class="field-label" for="hqTtPhase">工程</label>
+          <select id="hqTtPhase" class="select">
+            <option>仮設</option><option>躯体</option><option>外装</option><option>防水</option>
+            <option>塗装</option><option>内装</option><option>設備</option><option>検査</option><option>事務</option><option>その他</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="hqTtPriority">優先度</label>
+          <select id="hqTtPriority" class="select">
+            <option value="high">▲ 高</option><option value="medium" selected>● 中</option><option value="low">▼ 低</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="hqTtBall">ボール</label>
+          <select id="hqTtBall" class="select">
+            <option>自社</option><option>元請</option><option>協力業者</option><option>施主</option><option>設計</option><option>役所</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="hqTtRemarks">備考（決定案・指示詳細）</label>
+        <textarea id="hqTtRemarks" class="textarea" rows="5"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost btn-sm" id="hqToTaskCancelBtn">✕ 閉じる</button>
+      <button type="button" class="btn btn-gold" id="hqToTaskSubmitBtn">💾 HIROタスクへ登録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 司令室 → HIROtalkトーク転送モーダル -->
+<div id="hqForwardModal" class="hq-submodal-bg hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>📤 司令室の回答をHIROtalkへ転送</h3>
+      <button type="button" class="modal-x" id="hqFwdCloseX">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="field-label" for="hqFwdRoom">送信先トークルーム</label>
+        <select id="hqFwdRoom" class="select"></select>
+      </div>
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+          <label class="field-label" for="hqFwdText" style="margin:0;">送信メッセージ（編集可）</label>
+          <button type="button" class="btn btn-ghost btn-xs" id="hqFwdCleanBtn">✨ 記号をスッキリ整形</button>
+        </div>
+        <textarea id="hqFwdText" class="textarea" rows="7"></textarea>
+      </div>
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+          <input type="checkbox" id="hqFwdUrgent" style="width:18px; height:18px; accent-color:#EF4444;" />
+          <span>🚨 緊急連絡として送信</span>
+        </label>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:800; cursor:pointer;">
+          <input type="checkbox" id="hqFwdMustRead" style="width:18px; height:18px; accent-color:#D4AF37;" />
+          <span>✅ 必読確認を付ける</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost btn-sm" id="hqFwdCancelBtn">✕ 閉じる</button>
+      <button type="button" class="btn btn-gold" id="hqFwdSubmitBtn">📤 選択したトークへ送信</button>
+    </div>
+  </div>
+</div>
+
+<!-- 案件スレッド新規作成モーダル -->
+<div id="hqNewThreadModal" class="hq-submodal-bg hidden">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-head">
+      <h3>＋ 新しい案件スレッドを追加</h3>
+      <button type="button" class="modal-x" id="hqNtCloseX">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="field-label" for="hqNtName">スレッド名（案件名・テーマ）</label>
+        <input id="hqNtName" class="input" placeholder="例：住吉団地 / 知多市積算 / OEM交渉" maxlength="24" />
+      </div>
+      <div>
+        <label class="field-label" for="hqNtIcon">アイコン</label>
+        <select id="hqNtIcon" class="select">
+          <option value="📌">📌 案件</option>
+          <option value="🏗️">🏗️ 現場・工事</option>
+          <option value="📐">📐 積算・見積</option>
+          <option value="☀️">☀️ 太陽光・製品</option>
+          <option value="🔩">🔩 足場・資材</option>
+          <option value="💼">💼 経営・交渉</option>
+          <option value="⚖️">⚖️ 法務・契約</option>
+          <option value="💡">💡 企画・アイデア</option>
+        </select>
+      </div>
+      <div style="font-size:0.74rem; color:#9BB0CF;">
+        ※スレッドごとに会話履歴とAIの記憶（contextId）が分離され、PC・iPhoneで自動同期されます。
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost btn-sm" id="hqNtCancelBtn">✕ 閉じる</button>
+      <button type="button" class="btn btn-gold" id="hqNtSubmitBtn">✅ スレッドを作成</button>
+    </div>
   </div>
 </div>
 
@@ -5303,23 +5740,43 @@
   const HQ_FB_ROOT = ((typeof FB_DB_URL === "string" && FB_DB_URL) ? FB_DB_URL : "https://hirotasuku-f6d4d-default-rtdb.firebaseio.com").replace(/\/+$/, "");
   const HQ_CLOUD_PATH = "secret_hq/owner";
   const HQ_MAX_MESSAGES = 100;
+  const HQ_MAX_ATTACHMENTS = 3;
+  const HQ_MAX_FILE_BYTES = 4.5 * 1024 * 1024;
 
   const HQ_LS_URL = "hiro_ai_world_url_v1";
   const HQ_LS_KEY = "hiro_ai_bridge_key";
   const HQ_LS_MODE = "hiro_ai_world_mode_v1";
   const HQ_LS_METHOD = "hiro_ai_world_method_v1";
-  const HQ_LS_HIST = "hiro_ai_world_history_v1";
-  const HQ_LS_SESSION = "hiro_ai_world_session_v1";
+  const HQ_LS_ACTIVE_THREAD = "hiro_ai_world_thread_v2";
+  const HQ_LS_HIST_PREFIX = "hiro_ai_world_hist_v2_";
+  const HQ_LS_CTX_PREFIX = "hiro_ai_world_ctx_v2_";
+  const HQ_LS_LEGACY_HIST = "hiro_ai_world_history_v1";
+  const HQ_LS_LEGACY_CTX = "hiro_ai_world_session_v1";
+
+  const HQ_BUILTIN_THREADS = [
+    { id: "general", name: "総合司令", icon: "🏛", builtin: true },
+    { id: "field", name: "現場・積算", icon: "🏗️", builtin: true },
+    { id: "hiropanel", name: "HIROpanel", icon: "☀️", builtin: true },
+    { id: "sumaashi", name: "スマ足", icon: "🔩", builtin: true },
+    { id: "biz", name: "経営・営業", icon: "💼", builtin: true }
+  ];
 
   let hqSending = false;
+  let hqActiveThreadId = "general";
+  let hqCustomThreads = [];
+  let hqCloudRootSnapshot = {};
   let hqMessages = [];
   let hqContextId = "";
-  let hqInflightMsgs = new Map();
+  let hqPendingAttachments = [];
+  let hqInflightByThread = new Map();
+  let hqMediaMem = new Map();
+  let hqMediaInflight = new Map();
   let hqEventSource = null;
   let hqPollTimer = null;
   let hqPullDebounce = null;
-  let hqLastRenderedTailId = "";
+  let hqLastRenderedTailKey = "";
   let hqCloudConnected = false;
+  let hqVoiceRec = null;
 
   const hqEsc = (s) => String(s || "")
     .replace(/&/g, "&amp;")
@@ -5331,6 +5788,13 @@
   const hqNotify = (msg, isErr = false) => {
     if (typeof showToast === "function") showToast(msg, isErr);
     else alert(msg);
+  };
+
+  const hqFmtBytes = (b) => {
+    if (!b) return "0 B";
+    if (b < 1024) return `${b} B`;
+    if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / 1048576).toFixed(2)} MB`;
   };
 
   const hqCopy = async (txt) => {
@@ -5370,6 +5834,31 @@
     return `m_${padded}_${rnd}`;
   };
 
+  const hqAllThreads = () => {
+    const map = new Map();
+    HQ_BUILTIN_THREADS.forEach((t) => map.set(t.id, t));
+    hqCustomThreads.forEach((t) => {
+      if (t && t.id && !map.has(t.id)) map.set(t.id, { ...t, builtin: false });
+    });
+    return Array.from(map.values());
+  };
+
+  const hqGetActiveThreadObj = () => {
+    const list = hqAllThreads();
+    return list.find((t) => t.id === hqActiveThreadId) || HQ_BUILTIN_THREADS[0];
+  };
+
+  // general は既存パス互換（過去履歴を1件も消さない）、その他は threads/{id}/ 配下
+  const hqThreadCloudPrefix = (tid = hqActiveThreadId) => {
+    return tid === "general" ? "" : `threads/${tid}`;
+  };
+
+  const hqJoinSubPath = (prefix, leaf) => {
+    if (!prefix) return leaf;
+    if (!leaf) return prefix;
+    return `${prefix}/${leaf}`;
+  };
+
   const hqGetUrl = () => {
     try {
       const v = (localStorage.getItem(HQ_LS_URL) || "").trim();
@@ -5395,31 +5884,39 @@
   };
 
   const hqRefreshIdleStatus = () => {
+    const th = hqGetActiveThreadObj();
+    const hint = document.getElementById("hqThreadHint");
+    if (hint) hint.textContent = `${th.icon} ${th.name}`;
     if (hqSending) return;
     if (!navigator.onLine) {
-      hqSetStatus("⚡ オフライン（復帰後に自動同期）");
+      hqSetStatus(`⚡ オフライン・${th.icon}${th.name}`);
       return;
     }
-    const ctxTag = hqContextId ? "記憶引継ON" : "新規会話";
-    hqSetStatus(hqCloudConnected ? `☁️ PC・iPhone連動中（${ctxTag}）` : `☁️ 同期中...（${ctxTag}）`);
+    const ctxTag = hqContextId ? "記憶ON" : "新規";
+    hqSetStatus(hqCloudConnected ? `☁️ 連動中・${th.icon} ${th.name}（${ctxTag}）` : `☁️ 同期中...（${th.name}）`);
   };
 
-  const hqSaveLocalCache = () => {
+  const hqSaveLocalCache = (tid = hqActiveThreadId) => {
     try {
-      localStorage.setItem(HQ_LS_HIST, JSON.stringify(hqMessages.slice(-HQ_MAX_MESSAGES)));
-      if (hqContextId) localStorage.setItem(HQ_LS_SESSION, hqContextId);
-      else localStorage.removeItem(HQ_LS_SESSION);
+      localStorage.setItem(HQ_LS_ACTIVE_THREAD, hqActiveThreadId);
+      const hk = tid === "general" ? HQ_LS_LEGACY_HIST : (HQ_LS_HIST_PREFIX + tid);
+      const ck = tid === "general" ? HQ_LS_LEGACY_CTX : (HQ_LS_CTX_PREFIX + tid);
+      localStorage.setItem(hk, JSON.stringify(hqMessages.slice(-HQ_MAX_MESSAGES)));
+      if (hqContextId) localStorage.setItem(ck, hqContextId);
+      else localStorage.removeItem(ck);
     } catch (e) {}
   };
 
-  const hqLoadLocalCache = () => {
+  const hqLoadLocalCache = (tid = hqActiveThreadId) => {
     try {
-      const raw = localStorage.getItem(HQ_LS_HIST);
+      const hk = tid === "general" ? HQ_LS_LEGACY_HIST : (HQ_LS_HIST_PREFIX + tid);
+      const ck = tid === "general" ? HQ_LS_LEGACY_CTX : (HQ_LS_CTX_PREFIX + tid);
+      const raw = localStorage.getItem(hk);
       const parsed = raw ? JSON.parse(raw) : [];
       hqMessages = Array.isArray(parsed)
         ? parsed.map((m, i) => ({ id: m.id || hqMakeMsgId(m.ts || Date.now() + i), ...m }))
         : [];
-      hqContextId = localStorage.getItem(HQ_LS_SESSION) || "";
+      hqContextId = localStorage.getItem(ck) || "";
     } catch (e) {
       hqMessages = [];
       hqContextId = "";
@@ -5444,11 +5941,137 @@
     }
   }
 
+  async function hqFetchMediaData(mediaId) {
+    if (!mediaId) return null;
+    if (hqMediaMem.has(mediaId)) return hqMediaMem.get(mediaId);
+    if (hqMediaInflight.has(mediaId)) return hqMediaInflight.get(mediaId);
+    const p = (async () => {
+      const res = await hqFbReq(`media/${mediaId}`, "GET");
+      hqMediaInflight.delete(mediaId);
+      if (res.ok && res.data && res.data.dataUrl) {
+        hqMediaMem.set(mediaId, res.data);
+        return res.data;
+      }
+      return null;
+    })();
+    hqMediaInflight.set(mediaId, p);
+    return p;
+  }
+
+  function hqRenderThreadsBar() {
+    const bar = document.getElementById("hqThreadsBar");
+    if (!bar) return;
+    const threads = hqAllThreads();
+    bar.innerHTML = threads.map((t) => {
+      const active = t.id === hqActiveThreadId ? "active" : "";
+      const delBtn = !t.builtin
+        ? `<span class="hq-thread-del" data-hq-del-thread="${hqEsc(t.id)}" title="スレッド削除">✕</span>`
+        : "";
+      return `<button type="button" class="hq-thread-pill ${active}" data-hq-thread="${hqEsc(t.id)}">${hqEsc(t.icon || "📌")} ${hqEsc(t.name)}${delBtn}</button>`;
+    }).join("") + `<button type="button" class="hq-thread-pill add-btn" id="hqAddThreadBtn">＋ 案件追加</button>`;
+
+    bar.querySelectorAll("[data-hq-thread]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        const delTarget = ev.target && ev.target.closest ? ev.target.closest("[data-hq-del-thread]") : null;
+        if (delTarget) {
+          ev.stopPropagation();
+          hqDeleteCustomThread(delTarget.getAttribute("data-hq-del-thread"));
+          return;
+        }
+        const tid = btn.getAttribute("data-hq-thread");
+        if (tid && tid !== hqActiveThreadId) {
+          hqSwitchThread(tid);
+        }
+      });
+    });
+
+    const addBtn = document.getElementById("hqAddThreadBtn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        document.getElementById("hqNtName").value = "";
+        document.getElementById("hqNewThreadModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("hqNtName").focus(), 60);
+      });
+    }
+  }
+
+  function hqSwitchThread(tid) {
+    hqActiveThreadId = tid;
+    try { localStorage.setItem(HQ_LS_ACTIVE_THREAD, tid); } catch (e) {}
+    hqLastRenderedTailKey = "";
+    hqApplyActiveThreadFromRoot(true);
+    hqRenderThreadsBar();
+    hqRefreshIdleStatus();
+  }
+
+  async function hqDeleteCustomThread(tid) {
+    const target = hqCustomThreads.find((t) => t.id === tid);
+    if (!target) return;
+    if (!confirm(`案件スレッド「${target.name}」と中の履歴をPC・iPhone両方から削除しますか？`)) return;
+    hqCustomThreads = hqCustomThreads.filter((t) => t.id !== tid);
+    if (hqActiveThreadId === tid) hqActiveThreadId = "general";
+    if (hqCloudRootSnapshot.threadList) delete hqCloudRootSnapshot.threadList[tid];
+    if (hqCloudRootSnapshot.threads) delete hqCloudRootSnapshot.threads[tid];
+    await Promise.all([
+      hqFbReq(`threadList/${tid}`, "DELETE"),
+      hqFbReq(`threads/${tid}`, "DELETE")
+    ]);
+    hqRenderThreadsBar();
+    hqApplyActiveThreadFromRoot(true);
+    hqNotify(`🗑 スレッド「${target.name}」を削除しました`);
+  }
+
+  function hqApplyActiveThreadFromRoot(forceScroll = false) {
+    const root = hqCloudRootSnapshot && typeof hqCloudRootSnapshot === "object" ? hqCloudRootSnapshot : {};
+    const node = hqActiveThreadId === "general"
+      ? root
+      : ((root.threads && root.threads[hqActiveThreadId]) || {});
+
+    hqContextId = typeof node.contextId === "string" ? node.contextId.trim() : "";
+
+    const mergedMap = new Map();
+    if (node.messages && typeof node.messages === "object") {
+      Object.entries(node.messages).forEach(([k, v]) => {
+        if (v && typeof v === "object" && v.role) {
+          const id = v.id || k;
+          mergedMap.set(id, { ...v, id });
+        }
+      });
+    }
+    const inflightMap = hqInflightByThread.get(hqActiveThreadId);
+    if (inflightMap) {
+      inflightMap.forEach((v, k) => {
+        if (!mergedMap.has(k)) mergedMap.set(k, v);
+      });
+    }
+
+    const sorted = Array.from(mergedMap.values())
+      .sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.id).localeCompare(String(b.id)));
+    hqMessages = sorted.slice(-HQ_MAX_MESSAGES);
+
+    hqSaveLocalCache(hqActiveThreadId);
+    hqRefreshIdleStatus();
+    hqRender(forceScroll);
+  }
+
   function hqApplyCloudSnapshot(snap) {
     const obj = snap && typeof snap === "object" ? snap : {};
+    hqCloudRootSnapshot = obj;
 
-    hqContextId = typeof obj.contextId === "string" ? obj.contextId.trim() : "";
+    // 1. カスタムスレッド一覧同期
+    if (obj.threadList && typeof obj.threadList === "object") {
+      hqCustomThreads = Object.entries(obj.threadList)
+        .map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : null))
+        .filter((t) => t && t.id && t.name)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    } else {
+      hqCustomThreads = [];
+    }
+    if (!hqAllThreads().some((t) => t.id === hqActiveThreadId)) {
+      hqActiveThreadId = "general";
+    }
 
+    // 2. 接続設定（BRIDGE_KEYは除外）同期
     if (obj.config && typeof obj.config === "object") {
       try {
         if (obj.config.workerUrl) localStorage.setItem(HQ_LS_URL, String(obj.config.workerUrl).trim());
@@ -5465,27 +6088,9 @@
       }
     }
 
-    const mergedMap = new Map();
-    if (obj.messages && typeof obj.messages === "object") {
-      Object.entries(obj.messages).forEach(([k, v]) => {
-        if (v && typeof v === "object" && v.role) {
-          const id = v.id || k;
-          mergedMap.set(id, { ...v, id });
-        }
-      });
-    }
-    hqInflightMsgs.forEach((v, k) => {
-      if (!mergedMap.has(k)) mergedMap.set(k, v);
-    });
-
-    const sorted = Array.from(mergedMap.values())
-      .sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.id).localeCompare(String(b.id)));
-    hqMessages = sorted.slice(-HQ_MAX_MESSAGES);
-
-    hqSaveLocalCache();
     hqCloudConnected = true;
-    hqRefreshIdleStatus();
-    hqRender(false);
+    hqRenderThreadsBar();
+    hqApplyActiveThreadFromRoot(false);
   }
 
   async function hqPullFromCloud() {
@@ -5595,32 +6200,271 @@
     return JSON.stringify(d, null, 2);
   }
 
+  function hqRenderInlineMd(raw) {
+    const codeTokens = [];
+    let s = hqEsc(raw);
+    s = s.replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+    s = s.replace(/`([^`\n]+)`/g, (_, code) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<code class="hq-md-code">${code}</code>`);
+      return `\u0000CODE${idx}\u0000`;
+    });
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    s = s.replace(/\*\*\*([^*\n]+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+    s = s.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/~~([^~\n]+?)~~/g, "<del>$1</del>");
+    s = s.replace(/(^|[\s(「『（])\*([^*\s][^*\n]*?[^*\s]|[^*\s])\*(?=[\s).,。、」』）]|$)/g, "$1<em>$2</em>");
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || "");
+    return s;
+  }
+
+  function hqSplitTableRow(line) {
+    let t = String(line || "").trim();
+    if (t.startsWith("|")) t = t.slice(1);
+    if (t.endsWith("|")) t = t.slice(0, -1);
+    const cells = [];
+    let cur = "";
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === "\\" && t[i + 1] === "|") {
+        cur += "|";
+        i++;
+      } else if (t[i] === "|") {
+        cells.push(cur.trim());
+        cur = "";
+      } else {
+        cur += t[i];
+      }
+    }
+    cells.push(cur.trim());
+    return cells;
+  }
+
+  function hqIsTableSepLine(line) {
+    const t = String(line || "").trim();
+    if (!t.includes("|") || !t.includes("-")) return false;
+    const cells = hqSplitTableRow(t);
+    return cells.length >= 2 && cells.every((c) => /^:?-{1,}:?$/.test(c));
+  }
+
+  function hqRenderMarkdown(src) {
+    const lines = String(src || "").replace(/\r\n?/g, "\n").split("\n");
+    const out = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) { i++; continue; }
+
+      if (trimmed.startsWith("```")) {
+        const codeLines = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        if (i < lines.length) i++;
+        out.push(`<pre class="hq-md-pre"><code>${hqEsc(codeLines.join("\n"))}</code></pre>`);
+        continue;
+      }
+
+      if (/^([-*_])\1{2,}$/.test(trimmed.replace(/\s+/g, ""))) {
+        out.push("<hr>");
+        i++;
+        continue;
+      }
+
+      const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (hMatch) {
+        const lvl = hMatch[1].length;
+        out.push(`<h${lvl}>${hqRenderInlineMd(hMatch[2])}</h${lvl}>`);
+        i++;
+        continue;
+      }
+
+      if (trimmed.includes("|") && i + 1 < lines.length && hqIsTableSepLine(lines[i + 1])) {
+        const headers = hqSplitTableRow(lines[i]);
+        const aligns = hqSplitTableRow(lines[i + 1]).map((c) => {
+          if (c.startsWith(":") && c.endsWith(":")) return "center";
+          if (c.endsWith(":")) return "right";
+          return "left";
+        });
+        i += 2;
+        const rows = [];
+        while (i < lines.length) {
+          const rTrim = lines[i].trim();
+          if (!rTrim || !rTrim.includes("|")) break;
+          rows.push(hqSplitTableRow(lines[i]));
+          i++;
+        }
+        const colCount = Math.max(headers.length, ...rows.map((r) => r.length));
+        let tbl = '<div class="hq-md-table-wrap"><table><thead><tr>';
+        for (let c = 0; c < colCount; c++) {
+          const al = aligns[c] ? ` style="text-align:${aligns[c]};"` : "";
+          tbl += `<th${al}>${hqRenderInlineMd(headers[c] || "")}</th>`;
+        }
+        tbl += "</tr></thead><tbody>";
+        for (const r of rows) {
+          tbl += "<tr>";
+          for (let c = 0; c < colCount; c++) {
+            const al = aligns[c] ? ` style="text-align:${aligns[c]};"` : "";
+            tbl += `<td${al}>${hqRenderInlineMd(r[c] || "")}</td>`;
+          }
+          tbl += "</tr>";
+        }
+        tbl += "</tbody></table></div>";
+        out.push(tbl);
+        continue;
+      }
+
+      if (trimmed.startsWith(">")) {
+        const qLines = [];
+        while (i < lines.length && lines[i].trim().startsWith(">")) {
+          qLines.push(lines[i].trim().replace(/^>\s?/, ""));
+          i++;
+        }
+        out.push(`<blockquote>${qLines.map(hqRenderInlineMd).join("<br>")}</blockquote>`);
+        continue;
+      }
+
+      if (/^[-*+]\s+/.test(trimmed)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
+          i++;
+        }
+        out.push(`<ul>${items.map((it) => `<li>${hqRenderInlineMd(it)}</li>`).join("")}</ul>`);
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(trimmed)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+          i++;
+        }
+        out.push(`<ol>${items.map((it) => `<li>${hqRenderInlineMd(it)}</li>`).join("")}</ol>`);
+        continue;
+      }
+
+      const pLines = [];
+      while (i < lines.length) {
+        const cur = lines[i];
+        const ct = cur.trim();
+        if (
+          !ct ||
+          ct.startsWith("```") ||
+          /^#{1,4}\s+/.test(ct) ||
+          ct.startsWith(">") ||
+          /^[-*+]\s+/.test(ct) ||
+          /^\d+\.\s+/.test(ct) ||
+          /^([-*_])\1{2,}$/.test(ct.replace(/\s+/g, "")) ||
+          (ct.includes("|") && i + 1 < lines.length && hqIsTableSepLine(lines[i + 1]))
+        ) {
+          break;
+        }
+        pLines.push(cur);
+        i++;
+      }
+      if (pLines.length) {
+        out.push(`<p>${pLines.map(hqRenderInlineMd).join("<br>")}</p>`);
+      } else {
+        out.push(`<p>${hqRenderInlineMd(lines[i])}</p>`);
+        i++;
+      }
+    }
+
+    return out.join("");
+  }
+
+  function hqStripMarkdownForChat(src) {
+    return String(src || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/^#{1,4}\s+/gm, "■ ")
+      .replace(/\*\*\*([^*\n]+?)\*\*\*/g, "$1")
+      .replace(/\*\*([^*\n]+?)\*\*/g, "【$1】")
+      .replace(/`([^`\n]+)`/g, "$1")
+      .replace(/^\s*[-*+]\s+/gm, "・")
+      .replace(/^([-*_])\1{2,}$/gm, "──────────")
+      .trim();
+  }
+
+  function hqRenderMsgAttachmentsHtml(atts) {
+    if (!Array.isArray(atts) || !atts.length) return "";
+    const parts = atts.map((a) => {
+      const isImg = String(a.mimeType || "").startsWith("image/");
+      const cached = a.mediaId ? hqMediaMem.get(a.mediaId) : null;
+      if (isImg) {
+        if (cached && cached.dataUrl) {
+          return `<div class="hq-att-img-wrap" data-hq-preview-media="${hqEsc(a.mediaId)}"><img src="${cached.dataUrl}" alt="${hqEsc(a.name || "写真")}" /></div>`;
+        }
+        return `<div class="hq-att-img-wrap hq-lazy-att" data-hq-media-id="${hqEsc(a.mediaId || "")}" data-hq-preview-media="${hqEsc(a.mediaId || "")}" style="padding:16px 12px; font-size:0.74rem; text-align:center;">📷 ${hqEsc(a.name || "写真")} 読込中...</div>`;
+      }
+      return `<div class="hq-att-file-card">
+        <span>${String(a.mimeType || "").includes("pdf") ? "📄" : "📎"}</span>
+        <span class="hq-att-file-name">${hqEsc(a.name || "ファイル")}</span>
+        <span style="font-size:0.68rem; opacity:0.78;">${hqFmtBytes(a.size)}</span>
+        ${a.mediaId ? `<button type="button" class="hq-mini-btn" data-hq-dl-media="${hqEsc(a.mediaId)}" data-hq-dl-name="${hqEsc(a.name || "file")}">⬇</button>` : ""}
+      </div>`;
+    });
+    return `<div class="hq-att-list">${parts.join("")}</div>`;
+  }
+
+  function hqHydrateLazyAttachments() {
+    const box = document.getElementById("hqMessagesEl");
+    if (!box) return;
+    box.querySelectorAll(".hq-lazy-att[data-hq-media-id]").forEach(async (el) => {
+      const mid = el.getAttribute("data-hq-media-id");
+      if (!mid) return;
+      const rec = await hqFetchMediaData(mid);
+      if (rec && rec.dataUrl) {
+        el.classList.remove("hq-lazy-att");
+        el.style.padding = "";
+        el.innerHTML = `<img src="${rec.dataUrl}" alt="${hqEsc(rec.name || "写真")}" />`;
+      } else {
+        el.textContent = "📷 画像を表示できません";
+      }
+    });
+  }
+
   function hqRender(forceScroll = false) {
     const box = document.getElementById("hqMessagesEl");
     if (!box) return;
+    const th = hqGetActiveThreadObj();
     if (!hqMessages.length) {
-      hqLastRenderedTailId = "";
+      hqLastRenderedTailKey = `${hqActiveThreadId}_empty`;
       box.innerHTML = `<div class="hq-msg ai">
-        <div class="hq-sender">🏛 秘密司令室（PC・iPhoneリアルタイム連動対応）</div>
-        <div class="hq-bubble">下の入力欄から指示・質問を送ると、HIRO_AI_WORLD と直接やり取りできます。\n\n会話履歴とAIの記憶（contextId）はPCとiPhone間でリアルタイム同期されます。</div>
+        <div class="hq-sender">${hqEsc(th.icon)} ${hqEsc(th.name)}（記憶独立・PC/iPhone連動）</div>
+        <div class="hq-bubble">「${hqEsc(th.name)}」専用のスレッドです。\n\nテキスト・🎤音声・📷写真・📎PDFで指示を送れます。会話履歴とAIの記憶（contextId）はこのスレッド専用で管理され、PCとiPhoneでリアルタイム連動します。</div>
       </div>`;
       return;
     }
 
-    const tailId = hqMessages[hqMessages.length - 1]?.id || "";
-    const shouldScroll = forceScroll || tailId !== hqLastRenderedTailId;
-    hqLastRenderedTailId = tailId;
+    const tailKey = `${hqActiveThreadId}_${hqMessages[hqMessages.length - 1]?.id || ""}`;
+    const shouldScroll = forceScroll || tailKey !== hqLastRenderedTailKey;
+    hqLastRenderedTailKey = tailKey;
 
     box.innerHTML = hqMessages.map((m, idx) => {
       const cls = m.role === "me" ? "me" : (m.role === "err" ? "err" : "ai");
       const label = m.role === "me" ? "あなた（社長）" : (m.role === "err" ? `⚠️ 通信エラー（${hqEsc(m.status || "?")}）` : "🏛 HIRO_AI_WORLD");
-      const copyBtn = m.role === "err" || m.role === "ai"
-        ? `<button type="button" class="hq-mini-btn" data-hq-copy="${idx}">${m.role === "err" ? "📋 エラー詳細をコピー" : "📋 コピー"}</button>`
-        : "";
+      let actionBtns = "";
+      if (m.role === "err") {
+        actionBtns = `<button type="button" class="hq-mini-btn" data-hq-copy="${idx}">📋 エラー詳細をコピー</button>`;
+      } else if (m.role === "ai") {
+        actionBtns = `
+          <button type="button" class="hq-mini-btn" data-hq-copy="${idx}">📋 コピー</button>
+          <button type="button" class="hq-mini-btn gold" data-hq-totask="${idx}">📝 タスク化</button>
+          <button type="button" class="hq-mini-btn gold" data-hq-forward="${idx}">📤 トークへ転送</button>
+        `;
+      }
+      const bubbleCls = cls === "ai" ? "hq-bubble hq-md" : "hq-bubble";
+      const attHtml = hqRenderMsgAttachmentsHtml(m.attachments);
+      const bodyHtml = cls === "ai" ? hqRenderMarkdown(m.text) : hqEsc(m.text);
       return `<div class="hq-msg ${cls}">
         <div class="hq-sender">${label}</div>
-        <div class="hq-bubble">${hqEsc(m.text)}</div>
-        <div class="hq-meta-row"><span>${hqFmtTime(m.ts)}</span>${copyBtn}</div>
+        <div class="${bubbleCls}">${attHtml}${bodyHtml}</div>
+        <div class="hq-meta-row"><span>${hqFmtTime(m.ts)}</span>${actionBtns}</div>
       </div>`;
     }).join("");
 
@@ -5630,10 +6474,375 @@
         if (item) hqCopy(item.rawText || item.text);
       });
     });
+    box.querySelectorAll("[data-hq-totask]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = hqMessages[Number(btn.getAttribute("data-hq-totask"))];
+        if (item) hqOpenToTaskModal(item);
+      });
+    });
+    box.querySelectorAll("[data-hq-forward]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = hqMessages[Number(btn.getAttribute("data-hq-forward"))];
+        if (item) hqOpenForwardModal(item);
+      });
+    });
+    box.querySelectorAll("[data-hq-preview-media]").forEach((el) => {
+      el.addEventListener("click", async () => {
+        const mid = el.getAttribute("data-hq-preview-media");
+        const rec = await hqFetchMediaData(mid);
+        if (!rec || !rec.dataUrl) { hqNotify("画像を読み込めませんでした", true); return; }
+        const imgEl = document.getElementById("previewImgEl");
+        const dlEl = document.getElementById("previewDownloadLink");
+        const modalEl = document.getElementById("imagePreviewModal");
+        if (imgEl && dlEl && modalEl) {
+          imgEl.src = rec.dataUrl;
+          dlEl.href = rec.dataUrl;
+          dlEl.download = rec.name || "hq_photo.jpg";
+          modalEl.classList.remove("hidden");
+        }
+      });
+    });
+    box.querySelectorAll("[data-hq-dl-media]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const mid = btn.getAttribute("data-hq-dl-media");
+        const fname = btn.getAttribute("data-hq-dl-name") || "file";
+        hqNotify("📎 ファイルを準備しています...");
+        const rec = await hqFetchMediaData(mid);
+        if (!rec || !rec.dataUrl) { hqNotify("ファイルを取得できませんでした", true); return; }
+        const a = document.createElement("a");
+        a.href = rec.dataUrl;
+        a.download = rec.name || fname;
+        a.click();
+      });
+    });
 
+    hqHydrateLazyAttachments();
     if (shouldScroll) {
       setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
     }
+  }
+
+  /* --- 添付ファイル処理（写真自動圧縮・PDF/テキスト読込） --- */
+  function hqCompressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("画像読み込み失敗"));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("画像デコード失敗"));
+        img.onload = () => {
+          const maxSide = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          const base64 = dataUrl.split(",")[1] || "";
+          resolve({
+            name: (file.name || "photo.jpg").replace(/\.[^.]+$/, "") + ".jpg",
+            mimeType: "image/jpeg",
+            size: Math.round(base64.length * 0.75),
+            dataUrl,
+            dataBase64: base64
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function hqReadGenericFile(file) {
+    return new Promise((resolve, reject) => {
+      if (file.size > HQ_MAX_FILE_BYTES) {
+        reject(new Error(`ファイル容量は4.5MBまで添付できます（現在 ${hqFmtBytes(file.size)}）`));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("ファイル読み込み失敗"));
+      reader.onload = (ev) => {
+        const dataUrl = String(ev.target.result || "");
+        const base64 = dataUrl.split(",")[1] || "";
+        const mimeType = file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream");
+        resolve({
+          name: file.name || "attachment",
+          mimeType,
+          size: file.size,
+          dataUrl,
+          dataBase64: base64
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function hqRenderAttachBar() {
+    const bar = document.getElementById("hqAttachBar");
+    if (!bar) return;
+    if (!hqPendingAttachments.length) {
+      bar.classList.add("hidden");
+      bar.innerHTML = "";
+      return;
+    }
+    bar.classList.remove("hidden");
+    bar.innerHTML = hqPendingAttachments.map((a, idx) => {
+      const thumb = String(a.mimeType || "").startsWith("image/")
+        ? `<img src="${a.dataUrl}" alt="" />`
+        : `<span style="font-size:1.2rem;">${String(a.mimeType || "").includes("pdf") ? "📄" : "📎"}</span>`;
+      return `<div class="hq-att-chip">
+        ${thumb}
+        <div style="min-width:0; flex:1;">
+          <div class="hq-att-chip-name">${hqEsc(a.name)}</div>
+          <div style="font-size:0.65rem; color:#9BB0CF;">${hqFmtBytes(a.size)}</div>
+        </div>
+        <button type="button" class="hq-mini-btn" data-hq-rm-att="${idx}">✕</button>
+      </div>`;
+    }).join("");
+    bar.querySelectorAll("[data-hq-rm-att]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-hq-rm-att"));
+        hqPendingAttachments.splice(idx, 1);
+        hqRenderAttachBar();
+      });
+    });
+  }
+
+  async function hqHandlePickedFiles(fileList, forceImage = false) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    for (const f of files) {
+      if (hqPendingAttachments.length >= HQ_MAX_ATTACHMENTS) {
+        hqNotify(`添付は1回につき最大${HQ_MAX_ATTACHMENTS}件までです`, true);
+        break;
+      }
+      try {
+        const isImg = forceImage || String(f.type || "").startsWith("image/");
+        const item = isImg ? await hqCompressImageFile(f) : await hqReadGenericFile(f);
+        hqPendingAttachments.push(item);
+      } catch (err) {
+        hqNotify(err.message || "添付エラー", true);
+      }
+    }
+    hqRenderAttachBar();
+  }
+
+  /* --- 音声入力 --- */
+  function hqToggleVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      hqNotify("この環境ではキーボードのマイク機能をご利用ください", true);
+      return;
+    }
+    const btn = document.getElementById("hqVoiceBtn");
+    const inp = document.getElementById("hqInput");
+    if (hqVoiceRec) {
+      try { hqVoiceRec.stop(); } catch (e) {}
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "ja-JP";
+    rec.interimResults = false;
+    rec.onstart = () => {
+      hqVoiceRec = rec;
+      if (btn) { btn.classList.add("rec"); btn.textContent = "⏹ 停止"; }
+      hqNotify("🎤 聞き取っています...そのまま話してください");
+    };
+    rec.onresult = (ev) => {
+      const txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+      if (txt && inp) {
+        inp.value = inp.value ? `${inp.value} ${txt}` : txt;
+        inp.style.height = "auto";
+        inp.style.height = Math.min(120, inp.scrollHeight) + "px";
+      }
+    };
+    rec.onerror = () => {
+      hqVoiceRec = null;
+      if (btn) { btn.classList.remove("rec"); btn.textContent = "🎤 音声入力"; }
+    };
+    rec.onend = () => {
+      hqVoiceRec = null;
+      if (btn) { btn.classList.remove("rec"); btn.textContent = "🎤 音声入力"; }
+    };
+    rec.start();
+  }
+
+  /* --- 1タップ HIROタスク化 --- */
+  function hqOpenToTaskModal(msgItem) {
+    const projs = (typeof state !== "undefined" && Array.isArray(state.taskProjects))
+      ? state.taskProjects.filter((p) => p && !p.archived)
+      : [];
+    if (!projs.length) {
+      hqNotify("HIROタスクに工事が登録されていません。", true);
+      return;
+    }
+    const cleanText = hqStripMarkdownForChat(msgItem.rawText || msgItem.text || "");
+    const firstLine = (cleanText.split("\n").find((l) => l.trim()) || "司令室決定タスク").replace(/^■\s*/, "").slice(0, 60);
+    const th = hqGetActiveThreadObj();
+
+    document.getElementById("hqTtProject").innerHTML = projs.map((p) =>
+      `<option value="${hqEsc(p.id)}">${hqEsc(p.name)}</option>`
+    ).join("");
+    document.getElementById("hqTtTitle").value = firstLine;
+    document.getElementById("hqTtDue").value = typeof offsetYMD === "function" ? offsetYMD(1) : "";
+    const me = typeof currentUser === "function" ? currentUser() : null;
+    document.getElementById("hqTtAssignee").value = me?.name || "";
+    document.getElementById("hqTtRemarks").value = `【秘密司令室（${th.name}）より登録】\n${cleanText}`;
+    document.getElementById("hqToTaskModal").classList.remove("hidden");
+  }
+
+  async function hqSubmitToTask() {
+    const pid = document.getElementById("hqTtProject").value;
+    const title = document.getElementById("hqTtTitle").value.trim();
+    if (!pid || !title) {
+      hqNotify("工事とタスク内容を入力してください。", true);
+      return;
+    }
+    const u = typeof currentUser === "function" ? currentUser() : null;
+    const now = Date.now();
+    const tid = "task_" + now + "_" + Math.random().toString(36).slice(2, 6);
+    const taskObj = {
+      id: tid,
+      title,
+      dueDate: document.getElementById("hqTtDue").value || "",
+      assignee: document.getElementById("hqTtAssignee").value.trim() || (u?.name || ""),
+      phase: document.getElementById("hqTtPhase").value,
+      priority: document.getElementById("hqTtPriority").value,
+      ball: document.getElementById("hqTtBall").value,
+      kyTags: [],
+      recurrence: "none",
+      remarks: document.getElementById("hqTtRemarks").value.trim(),
+      photos: [],
+      subtasks: [],
+      completed: false,
+      createdAt: now,
+      updatedAt: now,
+      createdById: u ? (u.taskUserId || u.id) : "owner",
+      createdByName: u?.name || "社長",
+      updatedById: u ? (u.taskUserId || u.id) : "owner",
+      updatedByName: u?.name || "社長"
+    };
+    const proj = (typeof state !== "undefined" && Array.isArray(state.taskProjects))
+      ? state.taskProjects.find((p) => p.id === pid)
+      : null;
+    if (proj) {
+      if (!proj.tasks) proj.tasks = [];
+      proj.tasks.unshift(taskObj);
+    }
+    if (typeof enqueueOrSend === "function") {
+      await enqueueOrSend(`sharedProjects/${pid}/tasks/${tid}`, "PUT", taskObj);
+    } else {
+      await fetch(`${HQ_FB_ROOT}/sharedProjects/${pid}/tasks/${tid}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(taskObj)
+      });
+    }
+    if (typeof saveCoreState === "function") await saveCoreState();
+    document.getElementById("hqToTaskModal").classList.add("hidden");
+    hqNotify(`📝 工事「${proj?.name || ""}」のHIROタスクへ登録しました！`);
+  }
+
+  /* --- 1タップ HIROtalkルームへ転送 --- */
+  function hqOpenForwardModal(msgItem) {
+    const me = typeof currentUser === "function" ? currentUser() : null;
+    const rooms = (typeof state !== "undefined" && state.rooms)
+      ? Object.values(state.rooms)
+          .filter((r) => r && r.id && (typeof canViewRoom !== "function" || canViewRoom(r, me)))
+          .sort((a, b) => (b.lastMsgAt || b.updatedAt || 0) - (a.lastMsgAt || a.updatedAt || 0))
+      : [];
+    if (!rooms.length) {
+      hqNotify("転送できるトークルームがありません。", true);
+      return;
+    }
+    document.getElementById("hqFwdRoom").innerHTML = rooms.map((r) => {
+      const icon = r.type === "project" ? "🏗️" : (r.type === "family" ? "🏠" : (r.type === "dm" ? "👤" : "👥"));
+      const name = typeof getRoomDisplayName === "function" ? getRoomDisplayName(r) : (r.name || r.id);
+      return `<option value="${hqEsc(r.id)}">${icon} ${hqEsc(name)}</option>`;
+    }).join("");
+    document.getElementById("hqFwdText").value = hqStripMarkdownForChat(msgItem.rawText || msgItem.text || "");
+    document.getElementById("hqFwdUrgent").checked = false;
+    document.getElementById("hqFwdMustRead").checked = false;
+    document.getElementById("hqForwardModal").classList.remove("hidden");
+  }
+
+  async function hqSubmitForward() {
+    const rid = document.getElementById("hqFwdRoom").value;
+    const text = document.getElementById("hqFwdText").value.trim();
+    if (!rid || !text) {
+      hqNotify("送信先トークとメッセージを確認してください。", true);
+      return;
+    }
+    const u = typeof currentUser === "function" ? currentUser() : null;
+    const room = typeof state !== "undefined" ? state.rooms?.[rid] : null;
+    if (!u || !room) {
+      hqNotify("送信先ルームが見つかりません。", true);
+      return;
+    }
+    const isUrg = document.getElementById("hqFwdUrgent").checked;
+    const isMust = document.getElementById("hqFwdMustRead").checked;
+    const now = Date.now();
+    const mid = typeof makeOrderedMsgId === "function" ? makeOrderedMsgId(now) : hqMakeMsgId(now);
+    const preview = text.replace(/\s+/g, " ").slice(0, 42);
+
+    const msg = {
+      id: mid,
+      roomId: rid,
+      type: "text",
+      text,
+      senderId: u.id,
+      senderName: u.name,
+      urgent: isUrg,
+      mustRead: isMust,
+      replyTo: null,
+      createdAt: now,
+      deleted: false
+    };
+
+    if (typeof roomMessages !== "undefined") {
+      if (!roomMessages[rid]) roomMessages[rid] = {};
+      roomMessages[rid][mid] = msg;
+    }
+    if (typeof idbPutMessages === "function") await idbPutMessages([msg]);
+
+    room.msgSeq = (room.msgSeq || 0) + 1;
+    room.lastMsgText = (isUrg ? "🚨 " : "") + preview;
+    room.lastMsgAt = now;
+    room.lastMsgBy = u.name;
+    room.lastMsgById = u.id;
+    room.lastMsgUrgent = isUrg;
+    room.updatedAt = now;
+
+    if (typeof enqueueOrSend === "function") {
+      await enqueueOrSend(`chat/messages/${rid}/${mid}`, "PUT", msg);
+      await enqueueOrSend(`chat/rooms/${rid}`, "PUT", room);
+    }
+    if (typeof markRoomAsRead === "function") await markRoomAsRead(rid);
+    if (typeof saveCoreState === "function") await saveCoreState();
+    if (typeof renderRoomList === "function") renderRoomList();
+    if (typeof state !== "undefined" && state.activeRoomId === rid && typeof renderChatMessages === "function") {
+      renderChatMessages();
+    }
+    const rName = typeof getRoomDisplayName === "function" ? getRoomDisplayName(room) : (room.name || "");
+    if (typeof sendRemotePushNotification === "function") {
+      sendRemotePushNotification({
+        targetUserIds: room.members || [],
+        excludeUserId: u.id,
+        title: `${isUrg ? "🚨【緊急】" : ""}${rName}`,
+        body: `${u.name}：${preview}`,
+        roomId: rid,
+        urgent: Boolean(isUrg),
+        tag: `room-${rid}`,
+        badge: 1
+      });
+    }
+
+    document.getElementById("hqForwardModal").classList.add("hidden");
+    hqNotify(`📤 「${rName}」へ転送しました！`);
   }
 
   function hqLoadSettingsIntoUI() {
@@ -5648,8 +6857,14 @@
       hqNotify("秘密司令室はオーナー（社長）専用です。", true);
       return;
     }
-    hqLoadLocalCache();
+    try {
+      const savedTid = localStorage.getItem(HQ_LS_ACTIVE_THREAD);
+      if (savedTid) hqActiveThreadId = savedTid;
+    } catch (e) {}
+    hqLoadLocalCache(hqActiveThreadId);
     hqLoadSettingsIntoUI();
+    hqRenderThreadsBar();
+    hqRenderAttachBar();
     document.getElementById("hqModal").classList.remove("hidden");
     hqRender(true);
     hqRefreshIdleStatus();
@@ -5658,6 +6873,7 @@
   }
 
   function hqClose() {
+    if (hqVoiceRec) { try { hqVoiceRec.stop(); } catch (e) {} }
     hqStopSync();
     document.getElementById("hqModal").classList.add("hidden");
   }
@@ -5677,19 +6893,24 @@
     }
   }
 
-  async function hqAppendAndSyncMessage(msgObj) {
-    hqInflightMsgs.set(msgObj.id, msgObj);
-    const existsIdx = hqMessages.findIndex((m) => m.id === msgObj.id);
-    if (existsIdx >= 0) hqMessages[existsIdx] = msgObj;
-    else hqMessages.push(msgObj);
-    hqMessages = hqMessages.slice(-HQ_MAX_MESSAGES);
-    hqSaveLocalCache();
-    hqRender(true);
+  async function hqAppendAndSyncMessage(threadId, msgObj) {
+    if (!hqInflightByThread.has(threadId)) hqInflightByThread.set(threadId, new Map());
+    hqInflightByThread.get(threadId).set(msgObj.id, msgObj);
 
+    if (threadId === hqActiveThreadId) {
+      const existsIdx = hqMessages.findIndex((m) => m.id === msgObj.id);
+      if (existsIdx >= 0) hqMessages[existsIdx] = msgObj;
+      else hqMessages.push(msgObj);
+      hqMessages = hqMessages.slice(-HQ_MAX_MESSAGES);
+      hqSaveLocalCache(threadId);
+      hqRender(true);
+    }
+
+    const prefix = hqThreadCloudPrefix(threadId);
     try {
-      await hqFbReq(`messages/${msgObj.id}`, "PUT", msgObj);
+      await hqFbReq(hqJoinSubPath(prefix, `messages/${msgObj.id}`), "PUT", msgObj);
     } finally {
-      hqInflightMsgs.delete(msgObj.id);
+      hqInflightByThread.get(threadId)?.delete(msgObj.id);
     }
   }
 
@@ -5701,8 +6922,14 @@
       return;
     }
     const inp = document.getElementById("hqInput");
-    const msg = inp.value.trim();
-    if (!msg) return;
+    const rawMsg = inp.value.trim();
+    const attachmentsToSend = hqPendingAttachments.slice();
+    if (!rawMsg && !attachmentsToSend.length) return;
+
+    const msg = rawMsg || "添付ファイルを確認し、要点を整理して対応方針を提示してください。";
+    const threadId = hqActiveThreadId;
+    const threadObj = hqGetActiveThreadObj();
+    const sendContextId = hqContextId;
 
     const url = hqGetUrl();
     const key = hqGetKey();
@@ -5712,16 +6939,46 @@
 
     inp.value = "";
     inp.style.height = "";
-
-    const nowMe = Date.now();
-    const meMsg = { id: hqMakeMsgId(nowMe), role: "me", text: msg, ts: nowMe };
-    hqAppendAndSyncMessage(meMsg);
+    hqPendingAttachments = [];
+    hqRenderAttachBar();
 
     hqSending = true;
     const sendBtn = document.getElementById("hqSendBtn");
     sendBtn.disabled = true;
     sendBtn.textContent = "送信中";
-    hqSetStatus("HIRO_AI_WORLD 応答待ち...");
+    hqSetStatus(attachmentsToSend.length ? `📎 添付アップロード＆応答待ち...` : `HIRO_AI_WORLD 応答待ち...`);
+
+    // 添付ファイルをFirebaseの専用mediaフォルダへ保存（PC・iPhone両方で閲覧可能にする）
+    const savedAttMeta = [];
+    for (const att of attachmentsToSend) {
+      const mediaId = "hqm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const mediaRec = {
+        id: mediaId,
+        name: att.name,
+        mimeType: att.mimeType,
+        size: att.size,
+        dataUrl: att.dataUrl,
+        createdAt: Date.now()
+      };
+      hqMediaMem.set(mediaId, mediaRec);
+      hqFbReq(`media/${mediaId}`, "PUT", mediaRec).catch(() => {});
+      savedAttMeta.push({
+        mediaId,
+        name: att.name,
+        mimeType: att.mimeType,
+        size: att.size
+      });
+    }
+
+    const nowMe = Date.now();
+    const meMsg = {
+      id: hqMakeMsgId(nowMe),
+      role: "me",
+      text: msg,
+      ...(savedAttMeta.length ? { attachments: savedAttMeta } : {}),
+      ts: nowMe
+    };
+    hqAppendAndSyncMessage(threadId, meMsg);
 
     try {
       const headers = { "Content-Type": "application/json" };
@@ -5729,8 +6986,17 @@
 
       const payload = {
         message: msg,
+        thread_id: threadId,
+        thread_name: threadObj.name,
         user_id: (me && me.id) ? me.id : "nakai-owner",
-        ...(hqContextId ? { contextId: hqContextId, sessionId: hqContextId, session_id: hqContextId } : {}),
+        ...(sendContextId ? { contextId: sendContextId, sessionId: sendContextId, session_id: sendContextId } : {}),
+        ...(attachmentsToSend.length ? {
+          attachments: attachmentsToSend.map((a) => ({
+            name: a.name,
+            mimeType: a.mimeType,
+            dataBase64: a.dataBase64
+          }))
+        } : {}),
         ...(mode === "stream" ? { stream: true } : {}),
         ...(classMethod ? { class_method: classMethod } : {})
       };
@@ -5754,9 +7020,9 @@
           ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail, null, 2))
           : (data.error || rawText || `HTTP ${res.status}`);
         const hint401 = res.status === 401 ? "\n※右上の「⚙ 接続設定」で BRIDGE_KEY を確認してください。" : "";
-        const fullErr = `URL: ${url}\nHTTP: ${res.status}${hint401}\n\n${detailStr}`;
+        const fullErr = `URL: ${url}\nHTTP: ${res.status}${data.attachment_mode ? ` / att: ${data.attachment_mode}` : ""}${hint401}\n\n${detailStr}`;
         const nowErr = Date.now();
-        await hqAppendAndSyncMessage({
+        await hqAppendAndSyncMessage(threadId, {
           id: hqMakeMsgId(nowErr),
           role: "err",
           status: String(res.status),
@@ -5774,12 +7040,15 @@
           (data.data && (data.data.contextId || data.data.sessionId || data.data.session_id)) ||
           "";
         if (nextCtx) {
-          hqContextId = String(nextCtx);
-          hqSaveLocalCache();
-          hqFbReq("contextId", "PUT", hqContextId).catch(() => {});
+          if (threadId === hqActiveThreadId) {
+            hqContextId = String(nextCtx);
+            hqSaveLocalCache(threadId);
+          }
+          const prefix = hqThreadCloudPrefix(threadId);
+          hqFbReq(hqJoinSubPath(prefix, "contextId"), "PUT", String(nextCtx)).catch(() => {});
         }
         const nowAi = Date.now();
-        await hqAppendAndSyncMessage({
+        await hqAppendAndSyncMessage(threadId, {
           id: hqMakeMsgId(nowAi),
           role: "ai",
           text: reply,
@@ -5790,7 +7059,7 @@
     } catch (e) {
       const errTxt = `ネットワーク/CORSエラー: ${e.message || e}\nURL: ${url}`;
       const nowNet = Date.now();
-      await hqAppendAndSyncMessage({
+      await hqAppendAndSyncMessage(threadId, {
         id: hqMakeMsgId(nowNet),
         role: "err",
         status: "NET",
@@ -5868,26 +7137,86 @@
     });
     document.getElementById("hqHealthBtn").addEventListener("click", hqRunHealth);
     document.getElementById("hqNewSessionBtn").addEventListener("click", async () => {
+      const th = hqGetActiveThreadObj();
+      const prefix = hqThreadCloudPrefix(hqActiveThreadId);
       hqContextId = "";
-      hqSaveLocalCache();
-      await hqFbReq("contextId", "DELETE");
+      hqSaveLocalCache(hqActiveThreadId);
+      await hqFbReq(hqJoinSubPath(prefix, "contextId"), "DELETE");
       hqRefreshIdleStatus();
-      hqNotify("🔄 会話の記憶（contextId）をPC・iPhone共通でリセットしました");
+      hqNotify(`🔄 「${th.name}」の記憶（contextId）をリセットしました`);
     });
     document.getElementById("hqClearHistBtn").addEventListener("click", async () => {
-      if (!confirm("秘密司令室の会話履歴と記憶をPC・iPhone両方から消去しますか？")) return;
+      const th = hqGetActiveThreadObj();
+      if (!confirm(`「${th.name}」の会話履歴と記憶をPC・iPhone両方から消去しますか？（他の案件スレッドは残ります）`)) return;
+      const prefix = hqThreadCloudPrefix(hqActiveThreadId);
       hqMessages = [];
       hqContextId = "";
-      hqInflightMsgs.clear();
-      hqSaveLocalCache();
+      hqInflightByThread.get(hqActiveThreadId)?.clear();
+      hqSaveLocalCache(hqActiveThreadId);
       hqRender(true);
       await Promise.all([
-        hqFbReq("messages", "DELETE"),
-        hqFbReq("contextId", "DELETE")
+        hqFbReq(hqJoinSubPath(prefix, "messages"), "DELETE"),
+        hqFbReq(hqJoinSubPath(prefix, "contextId"), "DELETE")
       ]);
       hqRefreshIdleStatus();
-      hqNotify("🗑 PC・iPhone両方の履歴を消去しました");
+      hqNotify(`🗑 「${th.name}」の履歴を消去しました`);
     });
+
+    // 添付・音声入力イベント
+    document.getElementById("hqPhotoInput").addEventListener("change", (ev) => {
+      hqHandlePickedFiles(ev.target.files, true);
+      ev.target.value = "";
+    });
+    document.getElementById("hqFileInput").addEventListener("change", (ev) => {
+      hqHandlePickedFiles(ev.target.files, false);
+      ev.target.value = "";
+    });
+    document.getElementById("hqVoiceBtn").addEventListener("click", hqToggleVoice);
+
+    // サブモーダル: 新規スレッド作成
+    const closeNt = () => document.getElementById("hqNewThreadModal").classList.add("hidden");
+    document.getElementById("hqNtCloseX").addEventListener("click", closeNt);
+    document.getElementById("hqNtCancelBtn").addEventListener("click", closeNt);
+    document.getElementById("hqNewThreadModal").addEventListener("click", (ev) => {
+      if (ev.target === ev.currentTarget) closeNt();
+    });
+    document.getElementById("hqNtSubmitBtn").addEventListener("click", async () => {
+      const name = document.getElementById("hqNtName").value.trim();
+      const icon = document.getElementById("hqNtIcon").value || "📌";
+      if (!name) { hqNotify("スレッド名を入力してください", true); return; }
+      const tid = "th_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      const item = { id: tid, name, icon, createdAt: Date.now() };
+      hqCustomThreads.push(item);
+      if (!hqCloudRootSnapshot.threadList) hqCloudRootSnapshot.threadList = {};
+      hqCloudRootSnapshot.threadList[tid] = item;
+      await hqFbReq(`threadList/${tid}`, "PUT", item);
+      closeNt();
+      hqSwitchThread(tid);
+      hqNotify(`✅ 案件スレッド「${name}」を作成しました！`);
+    });
+
+    // サブモーダル: HIROタスク化
+    const closeTt = () => document.getElementById("hqToTaskModal").classList.add("hidden");
+    document.getElementById("hqToTaskCloseX").addEventListener("click", closeTt);
+    document.getElementById("hqToTaskCancelBtn").addEventListener("click", closeTt);
+    document.getElementById("hqToTaskModal").addEventListener("click", (ev) => {
+      if (ev.target === ev.currentTarget) closeTt();
+    });
+    document.getElementById("hqToTaskSubmitBtn").addEventListener("click", hqSubmitToTask);
+
+    // サブモーダル: トークへ転送
+    const closeFwd = () => document.getElementById("hqForwardModal").classList.add("hidden");
+    document.getElementById("hqFwdCloseX").addEventListener("click", closeFwd);
+    document.getElementById("hqFwdCancelBtn").addEventListener("click", closeFwd);
+    document.getElementById("hqForwardModal").addEventListener("click", (ev) => {
+      if (ev.target === ev.currentTarget) closeFwd();
+    });
+    document.getElementById("hqFwdCleanBtn").addEventListener("click", () => {
+      const ta = document.getElementById("hqFwdText");
+      if (ta) ta.value = hqStripMarkdownForChat(ta.value);
+    });
+    document.getElementById("hqFwdSubmitBtn").addEventListener("click", hqSubmitForward);
+
     document.getElementById("hqSendBtn").addEventListener("click", hqSend);
     const inp = document.getElementById("hqInput");
     inp.addEventListener("input", () => {
