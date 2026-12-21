@@ -5250,7 +5250,7 @@
   <div class="hq-head">
     <div class="hq-title-wrap">
       <div class="hq-title">🏛 秘密司令室（HIRO_AI_WORLD）</div>
-      <div id="hqStatusSub" class="hq-sub">社長専用・中継ハブ接続（hiro-ai-world）</div>
+      <div id="hqStatusSub" class="hq-sub">☁️ PC・iPhoneリアルタイム連動</div>
     </div>
     <div class="hq-head-btns">
       <button type="button" class="btn btn-navy btn-xs" id="hqToggleSetBtn">⚙ 接続設定</button>
@@ -5260,11 +5260,11 @@
 
   <div id="hqSettingsPanel" class="hq-settings hidden">
     <div>
-      <label class="hq-label" for="hqWorkerUrlInput">中継Worker URL（/chat まで）</label>
+      <label class="hq-label" for="hqWorkerUrlInput">中継Worker URL（/chat まで・PC/iPhone自動同期）</label>
       <input id="hqWorkerUrlInput" class="hq-input" type="url" autocapitalize="none" autocorrect="off" />
     </div>
     <div>
-      <label class="hq-label" for="hqBridgeKeyInput">合言葉 BRIDGE_KEY（Cloudflare側で設定時のみ・この端末に保存）</label>
+      <label class="hq-label" for="hqBridgeKeyInput">合言葉 BRIDGE_KEY（Cloudflare側で設定時のみ・安全のためこの端末のみ保存）</label>
       <input id="hqBridgeKeyInput" class="hq-input" type="password" autocomplete="off" placeholder="未設定なら空欄のまま" />
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -5299,7 +5299,11 @@
 
 <script>
 (() => {
-  const HQ_DEFAULT_URL = "https://hiro-ai-world.czi007007czi.workers.dev/chat";
+  const HQ_DEFAULT_URL = "https://hiro-ai-world-v6.czi007007czi.workers.dev/chat";
+  const HQ_FB_ROOT = ((typeof FB_DB_URL === "string" && FB_DB_URL) ? FB_DB_URL : "https://hirotasuku-f6d4d-default-rtdb.firebaseio.com").replace(/\/+$/, "");
+  const HQ_CLOUD_PATH = "secret_hq/owner";
+  const HQ_MAX_MESSAGES = 100;
+
   const HQ_LS_URL = "hiro_ai_world_url_v1";
   const HQ_LS_KEY = "hiro_ai_bridge_key";
   const HQ_LS_MODE = "hiro_ai_world_mode_v1";
@@ -5309,7 +5313,13 @@
 
   let hqSending = false;
   let hqMessages = [];
-  let hqSessionId = "";
+  let hqContextId = "";
+  let hqInflightMsgs = new Map();
+  let hqEventSource = null;
+  let hqPollTimer = null;
+  let hqPullDebounce = null;
+  let hqLastRenderedTailId = "";
+  let hqCloudConnected = false;
 
   const hqEsc = (s) => String(s || "")
     .replace(/&/g, "&amp;")
@@ -5349,9 +5359,22 @@
     );
   };
 
+  const hqIsOpen = () => {
+    const m = document.getElementById("hqModal");
+    return Boolean(m && !m.classList.contains("hidden"));
+  };
+
+  const hqMakeMsgId = (ts = Date.now()) => {
+    const padded = String(ts).padStart(13, "0");
+    const rnd = Math.random().toString(36).slice(2, 6);
+    return `m_${padded}_${rnd}`;
+  };
+
   const hqGetUrl = () => {
-    try { return (localStorage.getItem(HQ_LS_URL) || HQ_DEFAULT_URL).trim(); }
-    catch (e) { return HQ_DEFAULT_URL; }
+    try {
+      const v = (localStorage.getItem(HQ_LS_URL) || "").trim();
+      return v || HQ_DEFAULT_URL;
+    } catch (e) { return HQ_DEFAULT_URL; }
   };
   const hqGetKey = () => {
     try { return (localStorage.getItem(HQ_LS_KEY) || "").trim(); }
@@ -5366,25 +5389,175 @@
     catch (e) { return ""; }
   };
 
-  const hqSaveHistory = () => {
+  const hqSetStatus = (text) => {
+    const el = document.getElementById("hqStatusSub");
+    if (el) el.textContent = text;
+  };
+
+  const hqRefreshIdleStatus = () => {
+    if (hqSending) return;
+    if (!navigator.onLine) {
+      hqSetStatus("⚡ オフライン（復帰後に自動同期）");
+      return;
+    }
+    const ctxTag = hqContextId ? "記憶引継ON" : "新規会話";
+    hqSetStatus(hqCloudConnected ? `☁️ PC・iPhone連動中（${ctxTag}）` : `☁️ 同期中...（${ctxTag}）`);
+  };
+
+  const hqSaveLocalCache = () => {
     try {
-      localStorage.setItem(HQ_LS_HIST, JSON.stringify(hqMessages.slice(-60)));
-      if (hqSessionId) localStorage.setItem(HQ_LS_SESSION, hqSessionId);
+      localStorage.setItem(HQ_LS_HIST, JSON.stringify(hqMessages.slice(-HQ_MAX_MESSAGES)));
+      if (hqContextId) localStorage.setItem(HQ_LS_SESSION, hqContextId);
       else localStorage.removeItem(HQ_LS_SESSION);
     } catch (e) {}
   };
 
-  const hqLoadHistory = () => {
+  const hqLoadLocalCache = () => {
     try {
       const raw = localStorage.getItem(HQ_LS_HIST);
-      hqMessages = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(hqMessages)) hqMessages = [];
-      hqSessionId = localStorage.getItem(HQ_LS_SESSION) || "";
+      const parsed = raw ? JSON.parse(raw) : [];
+      hqMessages = Array.isArray(parsed)
+        ? parsed.map((m, i) => ({ id: m.id || hqMakeMsgId(m.ts || Date.now() + i), ...m }))
+        : [];
+      hqContextId = localStorage.getItem(HQ_LS_SESSION) || "";
     } catch (e) {
       hqMessages = [];
-      hqSessionId = "";
+      hqContextId = "";
     }
   };
+
+  async function hqFbReq(subPath, method = "GET", body = null) {
+    if (!navigator.onLine) return { ok: false, offline: true, data: null };
+    const cleanSub = subPath ? "/" + String(subPath).replace(/^\/+/, "") : "";
+    const url = `${HQ_FB_ROOT}/${HQ_CLOUD_PATH}${cleanSub}.json`;
+    try {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null && method !== "GET" && method !== "DELETE") {
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, opts);
+      if (!res.ok) return { ok: false, status: res.status, data: null };
+      const data = await res.json();
+      return { ok: true, data };
+    } catch (e) {
+      return { ok: false, error: String(e), data: null };
+    }
+  }
+
+  function hqApplyCloudSnapshot(snap) {
+    const obj = snap && typeof snap === "object" ? snap : {};
+
+    hqContextId = typeof obj.contextId === "string" ? obj.contextId.trim() : "";
+
+    if (obj.config && typeof obj.config === "object") {
+      try {
+        if (obj.config.workerUrl) localStorage.setItem(HQ_LS_URL, String(obj.config.workerUrl).trim());
+        if (obj.config.mode) localStorage.setItem(HQ_LS_MODE, String(obj.config.mode));
+        if (obj.config.classMethod !== undefined) {
+          const cm = String(obj.config.classMethod || "").trim();
+          if (cm) localStorage.setItem(HQ_LS_METHOD, cm);
+          else localStorage.removeItem(HQ_LS_METHOD);
+        }
+      } catch (e) {}
+      const panel = document.getElementById("hqSettingsPanel");
+      if (panel && panel.classList.contains("hidden")) {
+        hqLoadSettingsIntoUI();
+      }
+    }
+
+    const mergedMap = new Map();
+    if (obj.messages && typeof obj.messages === "object") {
+      Object.entries(obj.messages).forEach(([k, v]) => {
+        if (v && typeof v === "object" && v.role) {
+          const id = v.id || k;
+          mergedMap.set(id, { ...v, id });
+        }
+      });
+    }
+    hqInflightMsgs.forEach((v, k) => {
+      if (!mergedMap.has(k)) mergedMap.set(k, v);
+    });
+
+    const sorted = Array.from(mergedMap.values())
+      .sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.id).localeCompare(String(b.id)));
+    hqMessages = sorted.slice(-HQ_MAX_MESSAGES);
+
+    hqSaveLocalCache();
+    hqCloudConnected = true;
+    hqRefreshIdleStatus();
+    hqRender(false);
+  }
+
+  async function hqPullFromCloud() {
+    if (!hqCheckAdmin() || !navigator.onLine) return;
+    const res = await hqFbReq("", "GET");
+    if (!res.ok) {
+      hqCloudConnected = false;
+      hqRefreshIdleStatus();
+      return;
+    }
+    const cloudObj = res.data;
+    hqApplyCloudSnapshot(cloudObj);
+
+    if (!cloudObj || !cloudObj.config || !cloudObj.config.workerUrl) {
+      const cfg = {
+        workerUrl: hqGetUrl(),
+        mode: hqGetMode(),
+        classMethod: hqGetClassMethod(),
+        updatedAt: Date.now()
+      };
+      hqFbReq("config", "PUT", cfg).catch(() => {});
+    }
+  }
+
+  function hqSchedulePull() {
+    if (hqPullDebounce) clearTimeout(hqPullDebounce);
+    hqPullDebounce = setTimeout(() => {
+      hqPullDebounce = null;
+      if (hqIsOpen()) hqPullFromCloud();
+    }, 150);
+  }
+
+  function hqStartSync() {
+    hqStopSync();
+    if (!hqCheckAdmin() || !navigator.onLine) return;
+
+    try {
+      const esUrl = `${HQ_FB_ROOT}/${HQ_CLOUD_PATH}.json`;
+      hqEventSource = new EventSource(esUrl);
+
+      const handleEvent = (ev) => {
+        if (!hqIsOpen()) return;
+        try {
+          const payload = JSON.parse(ev.data || "{}");
+          if (ev.type === "put" && payload.path === "/") {
+            hqApplyCloudSnapshot(payload.data);
+            return;
+          }
+        } catch (e) {}
+        hqSchedulePull();
+      };
+
+      hqEventSource.addEventListener("put", handleEvent);
+      hqEventSource.addEventListener("patch", handleEvent);
+      hqEventSource.onerror = () => {
+        hqCloudConnected = false;
+        hqRefreshIdleStatus();
+      };
+    } catch (e) {}
+
+    hqPollTimer = setInterval(() => {
+      if (hqIsOpen() && !document.hidden && navigator.onLine) {
+        hqPullFromCloud();
+      }
+    }, 10000);
+  }
+
+  function hqStopSync() {
+    if (hqPullDebounce) { clearTimeout(hqPullDebounce); hqPullDebounce = null; }
+    if (hqEventSource) { try { hqEventSource.close(); } catch (e) {} hqEventSource = null; }
+    if (hqPollTimer) { clearInterval(hqPollTimer); hqPollTimer = null; }
+  }
 
   const hqFmtTime = (ts) => {
     const d = new Date(ts || Date.now());
@@ -5394,6 +5567,7 @@
   function hqExtractReply(data) {
     const d = data && data.data !== undefined ? data.data : data;
     if (typeof d === "string") return d;
+    if (d && typeof d.reply === "string") return d.reply;
     if (d && typeof d.output === "string") return d.output;
     if (d && d.output && typeof d.output.text === "string") return d.output.text;
     if (d && d.output && typeof d.output.content === "string") return d.output.content;
@@ -5402,7 +5576,6 @@
       (d && d.output && d.output.content && d.output.content.parts && d.output.content.parts[0] && d.output.content.parts[0].text);
     if (typeof partFromObj === "string") return partFromObj;
     if (d && typeof d.response === "string") return d.response;
-    if (d && typeof d.reply === "string") return d.reply;
     if (d && typeof d.text === "string") return d.text;
     if (d && typeof d.raw === "string") {
       const sseLines = d.raw.split(/\r?\n/).filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).filter(Boolean);
@@ -5422,16 +5595,22 @@
     return JSON.stringify(d, null, 2);
   }
 
-  function hqRender() {
+  function hqRender(forceScroll = false) {
     const box = document.getElementById("hqMessagesEl");
     if (!box) return;
     if (!hqMessages.length) {
+      hqLastRenderedTailId = "";
       box.innerHTML = `<div class="hq-msg ai">
-        <div class="hq-sender">🏛 秘密司令室（テスト準備完了）</div>
-        <div class="hq-bubble">下の入力欄から「テストです。役割を1行で教えてください」と送ると、中継ハブ（hiro-ai-world）経由で HIRO_AI_WORLD を呼び出します。\n\n※エラーが出た場合も画面に全文表示されるので、「詳細をコピー」でそのまま確認・修正できます。</div>
+        <div class="hq-sender">🏛 秘密司令室（PC・iPhoneリアルタイム連動対応）</div>
+        <div class="hq-bubble">下の入力欄から指示・質問を送ると、HIRO_AI_WORLD と直接やり取りできます。\n\n会話履歴とAIの記憶（contextId）はPCとiPhone間でリアルタイム同期されます。</div>
       </div>`;
       return;
     }
+
+    const tailId = hqMessages[hqMessages.length - 1]?.id || "";
+    const shouldScroll = forceScroll || tailId !== hqLastRenderedTailId;
+    hqLastRenderedTailId = tailId;
+
     box.innerHTML = hqMessages.map((m, idx) => {
       const cls = m.role === "me" ? "me" : (m.role === "err" ? "err" : "ai");
       const label = m.role === "me" ? "あなた（社長）" : (m.role === "err" ? `⚠️ 通信エラー（${hqEsc(m.status || "?")}）` : "🏛 HIRO_AI_WORLD");
@@ -5444,13 +5623,17 @@
         <div class="hq-meta-row"><span>${hqFmtTime(m.ts)}</span>${copyBtn}</div>
       </div>`;
     }).join("");
+
     box.querySelectorAll("[data-hq-copy]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const item = hqMessages[Number(btn.getAttribute("data-hq-copy"))];
         if (item) hqCopy(item.rawText || item.text);
       });
     });
-    setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
+
+    if (shouldScroll) {
+      setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
+    }
   }
 
   function hqLoadSettingsIntoUI() {
@@ -5465,13 +5648,17 @@
       hqNotify("秘密司令室はオーナー（社長）専用です。", true);
       return;
     }
-    hqLoadHistory();
+    hqLoadLocalCache();
     hqLoadSettingsIntoUI();
     document.getElementById("hqModal").classList.remove("hidden");
-    hqRender();
+    hqRender(true);
+    hqRefreshIdleStatus();
+    hqPullFromCloud();
+    hqStartSync();
   }
 
   function hqClose() {
+    hqStopSync();
     document.getElementById("hqModal").classList.add("hidden");
   }
 
@@ -5481,12 +5668,28 @@
     out.textContent = "疎通チェック中...";
     try {
       const base = document.getElementById("hqWorkerUrlInput").value.trim().replace(/\/chat\/?$/i, "/");
-      const target = base.endsWith("/") ? base : base + "/";
+      const target = base.endsWith("/") ? base + "info" : base + "/info";
       const res = await fetch(target, { method: "GET" });
       const text = await res.text();
       out.textContent = `HTTP ${res.status}\n${text}`;
     } catch (e) {
       out.textContent = `接続失敗: ${e.message || e}`;
+    }
+  }
+
+  async function hqAppendAndSyncMessage(msgObj) {
+    hqInflightMsgs.set(msgObj.id, msgObj);
+    const existsIdx = hqMessages.findIndex((m) => m.id === msgObj.id);
+    if (existsIdx >= 0) hqMessages[existsIdx] = msgObj;
+    else hqMessages.push(msgObj);
+    hqMessages = hqMessages.slice(-HQ_MAX_MESSAGES);
+    hqSaveLocalCache();
+    hqRender(true);
+
+    try {
+      await hqFbReq(`messages/${msgObj.id}`, "PUT", msgObj);
+    } finally {
+      hqInflightMsgs.delete(msgObj.id);
     }
   }
 
@@ -5509,25 +5712,25 @@
 
     inp.value = "";
     inp.style.height = "";
-    hqMessages.push({ role: "me", text: msg, ts: Date.now() });
-    hqSaveHistory();
-    hqRender();
+
+    const nowMe = Date.now();
+    const meMsg = { id: hqMakeMsgId(nowMe), role: "me", text: msg, ts: nowMe };
+    hqAppendAndSyncMessage(meMsg);
 
     hqSending = true;
     const sendBtn = document.getElementById("hqSendBtn");
-    const subEl = document.getElementById("hqStatusSub");
     sendBtn.disabled = true;
     sendBtn.textContent = "送信中";
-    subEl.textContent = "HIRO_AI_WORLD 応答待ち...";
+    hqSetStatus("HIRO_AI_WORLD 応答待ち...");
 
     try {
       const headers = { "Content-Type": "application/json" };
-      if (key) headers["X-HIRO-KEY"] = key;
+      if (key) headers["X-Bridge-Key"] = key;
 
       const payload = {
         message: msg,
         user_id: (me && me.id) ? me.id : "nakai-owner",
-        ...(hqSessionId ? { session_id: hqSessionId } : {}),
+        ...(hqContextId ? { contextId: hqContextId, sessionId: hqContextId, session_id: hqContextId } : {}),
         ...(mode === "stream" ? { stream: true } : {}),
         ...(classMethod ? { class_method: classMethod } : {})
       };
@@ -5551,26 +5754,56 @@
           ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail, null, 2))
           : (data.error || rawText || `HTTP ${res.status}`);
         const hint401 = res.status === 401 ? "\n※右上の「⚙ 接続設定」で BRIDGE_KEY を確認してください。" : "";
-        const fullErr = `URL: ${url}\nmode: ${mode}${classMethod ? ` / class_method: ${classMethod}` : ""}\nHTTP: ${res.status}${hint401}\n\n${detailStr}`;
-        hqMessages.push({ role: "err", status: String(res.status), text: fullErr, rawText: fullErr, ts: Date.now() });
-        subEl.textContent = `エラー発生 (HTTP ${res.status})`;
+        const fullErr = `URL: ${url}\nHTTP: ${res.status}${hint401}\n\n${detailStr}`;
+        const nowErr = Date.now();
+        await hqAppendAndSyncMessage({
+          id: hqMakeMsgId(nowErr),
+          role: "err",
+          status: String(res.status),
+          text: fullErr,
+          rawText: fullErr,
+          ts: nowErr
+        });
+        hqSetStatus(`エラー発生 (HTTP ${res.status})`);
       } else {
         const reply = hqExtractReply(data);
-        if (data.data && data.data.session_id) hqSessionId = String(data.data.session_id);
-        else if (data.session_id) hqSessionId = String(data.session_id);
-        hqMessages.push({ role: "ai", text: reply, rawText: reply, ts: Date.now() });
-        subEl.textContent = "接続OK・hiro-ai-world";
+        const nextCtx =
+          data.contextId ||
+          data.sessionId ||
+          data.session_id ||
+          (data.data && (data.data.contextId || data.data.sessionId || data.data.session_id)) ||
+          "";
+        if (nextCtx) {
+          hqContextId = String(nextCtx);
+          hqSaveLocalCache();
+          hqFbReq("contextId", "PUT", hqContextId).catch(() => {});
+        }
+        const nowAi = Date.now();
+        await hqAppendAndSyncMessage({
+          id: hqMakeMsgId(nowAi),
+          role: "ai",
+          text: reply,
+          rawText: reply,
+          ts: nowAi
+        });
       }
     } catch (e) {
       const errTxt = `ネットワーク/CORSエラー: ${e.message || e}\nURL: ${url}`;
-      hqMessages.push({ role: "err", status: "NET", text: errTxt, rawText: errTxt, ts: Date.now() });
-      subEl.textContent = "通信エラー";
+      const nowNet = Date.now();
+      await hqAppendAndSyncMessage({
+        id: hqMakeMsgId(nowNet),
+        role: "err",
+        status: "NET",
+        text: errTxt,
+        rawText: errTxt,
+        ts: nowNet
+      });
+      hqSetStatus("通信エラー");
     } finally {
       hqSending = false;
       sendBtn.disabled = false;
       sendBtn.textContent = "送信";
-      hqSaveHistory();
-      hqRender();
+      hqRefreshIdleStatus();
     }
   }
 
@@ -5609,7 +5842,7 @@
       hqLoadSettingsIntoUI();
       document.getElementById("hqSettingsPanel").classList.toggle("hidden");
     });
-    document.getElementById("hqSaveSetBtn").addEventListener("click", () => {
+    document.getElementById("hqSaveSetBtn").addEventListener("click", async () => {
       try {
         const u = document.getElementById("hqWorkerUrlInput").value.trim() || HQ_DEFAULT_URL;
         const k = document.getElementById("hqBridgeKeyInput").value.trim();
@@ -5621,23 +5854,39 @@
         localStorage.setItem(HQ_LS_MODE, m);
         if (cm) localStorage.setItem(HQ_LS_METHOD, cm);
         else localStorage.removeItem(HQ_LS_METHOD);
-        hqNotify("💾 接続設定をこの端末に保存しました");
+
+        await hqFbReq("config", "PUT", {
+          workerUrl: u,
+          mode: m,
+          classMethod: cm,
+          updatedAt: Date.now()
+        });
+        hqNotify("💾 接続URLをPC・iPhoneへ同期保存しました（合言葉はこの端末のみ保存）");
       } catch (e) {
         hqNotify("設定の保存に失敗しました", true);
       }
     });
     document.getElementById("hqHealthBtn").addEventListener("click", hqRunHealth);
-    document.getElementById("hqNewSessionBtn").addEventListener("click", () => {
-      hqSessionId = "";
-      hqSaveHistory();
-      hqNotify("🔄 セッションIDをリセットしました");
+    document.getElementById("hqNewSessionBtn").addEventListener("click", async () => {
+      hqContextId = "";
+      hqSaveLocalCache();
+      await hqFbReq("contextId", "DELETE");
+      hqRefreshIdleStatus();
+      hqNotify("🔄 会話の記憶（contextId）をPC・iPhone共通でリセットしました");
     });
-    document.getElementById("hqClearHistBtn").addEventListener("click", () => {
-      if (!confirm("秘密司令室の会話履歴を消去しますか？")) return;
+    document.getElementById("hqClearHistBtn").addEventListener("click", async () => {
+      if (!confirm("秘密司令室の会話履歴と記憶をPC・iPhone両方から消去しますか？")) return;
       hqMessages = [];
-      hqSessionId = "";
-      hqSaveHistory();
-      hqRender();
+      hqContextId = "";
+      hqInflightMsgs.clear();
+      hqSaveLocalCache();
+      hqRender(true);
+      await Promise.all([
+        hqFbReq("messages", "DELETE"),
+        hqFbReq("contextId", "DELETE")
+      ]);
+      hqRefreshIdleStatus();
+      hqNotify("🗑 PC・iPhone両方の履歴を消去しました");
     });
     document.getElementById("hqSendBtn").addEventListener("click", hqSend);
     const inp = document.getElementById("hqInput");
@@ -5655,6 +5904,24 @@
       if (e.key === "Enter" && !e.shiftKey && window.innerWidth >= 768) {
         e.preventDefault();
         hqSend();
+      }
+    });
+
+    window.addEventListener("online", () => {
+      if (hqIsOpen()) {
+        hqPullFromCloud();
+        hqStartSync();
+      }
+    });
+    window.addEventListener("offline", () => {
+      if (hqIsOpen()) {
+        hqCloudConnected = false;
+        hqRefreshIdleStatus();
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && hqIsOpen() && navigator.onLine) {
+        hqPullFromCloud();
       }
     });
 
